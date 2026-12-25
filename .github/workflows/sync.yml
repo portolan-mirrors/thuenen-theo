@@ -74,8 +74,14 @@ jobs:
         env:
           FORCE: ${{ inputs.force }}
         run: |
+          # Without pipefail the step would take tee's status and a failed
+          # sync would go green.
+          set -o pipefail
           args=()
           [ "$FORCE" = "true" ] && args+=(--force)
+          # Sundays: fetch Fractional Cover in full. ThEO's API reports no
+          # item count, so only a full fetch notices a removed scene.
+          [ "$(date -u +%u)" = "7" ] && args+=(--full-scenes)
           python3 tools/sync.py "${args[@]}" | tee sync.log
           tail -n 1 sync.log >> "$GITHUB_OUTPUT"
           notices=$(grep '^notice:' sync.log | tr '\n' ' ' || true)
@@ -112,6 +118,30 @@ jobs:
         if: steps.sync.outputs.changed == 'true' && inputs.dry_run != true
         run: python3 tools/publish.py --confirm
 
+  # Every documented query and pinned result, against the bucket as readers
+  # see it. Its own job, with no cloud credentials. It runs on every
+  # successful sync, publish or not, so the docs are checked daily.
+  verify:
+    needs: sync
+    if: needs.sync.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Run the documented queries against the published catalog
+        run: |
+          python -m pip install -r requirements.txt
+          python3 tests/test_queries.py --live
+
   # The only job with a repository write token, and no cloud credentials.
   commit:
     needs: sync
@@ -146,8 +176,8 @@ jobs:
           git push "$remote" HEAD:main
 
   report:
-    needs: [sync, commit]
-    if: always() && (needs.sync.result == 'failure' || needs.commit.result == 'failure' || needs.sync.outputs.notices != '')
+    needs: [sync, verify, commit]
+    if: always() && (needs.sync.result == 'failure' || needs.verify.result == 'failure' || needs.commit.result == 'failure' || needs.sync.outputs.notices != '')
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -157,7 +187,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NOTICES: ${{ needs.sync.outputs.notices }}
-          FAILED: ${{ needs.sync.result == 'failure' || needs.commit.result == 'failure' }}
+          FAILED: ${{ needs.sync.result == 'failure' || needs.verify.result == 'failure' || needs.commit.result == 'failure' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           report() {  # title body

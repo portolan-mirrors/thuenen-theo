@@ -50,6 +50,12 @@ jobs:
           python -m pip install -r requirements.txt
           npm install --global stac-node-validator@2.0.0
 
+      # A sync that published and then failed to commit leaves the bucket
+      # ahead of git: the committed tools/state.json is older than the
+      # bucket's. Checked before the build, which rewrites state.json.
+      - name: Refuse to publish behind the bucket
+        run: python3 tools/check_ahead.py
+
       - name: Build the catalog
         run: |
           python3 tools/sync.py --pull-only
@@ -59,12 +65,6 @@ jobs:
         env:
           CI_LIGHT: "1"
         run: python3 tests/run_all.py
-
-      # A sync that published and then failed to commit leaves the bucket
-      # ahead of git. Then tools/state.json here is older than the bucket's,
-      # and this build would move `updated` backwards: stop instead.
-      - name: Refuse to publish behind the bucket
-        run: python3 tools/check_ahead.py
 
       - name: Assume the Source Cooperative write role
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4

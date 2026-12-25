@@ -18,10 +18,12 @@ Steps:
 3. **Refresh.** A due national collection is fetched in full (at most 34
    items). Fractional Cover is fetched incrementally: only items whose
    ``updated`` is later than the harvest's newest, minus one day of overlap,
-   merged by id. tools/checksums.py then sends one HEAD per linked COG and
+   merged by id; with ``--full-scenes`` (weekly in sync.yml) in full, which
+   also drops scenes ThEO removed. tools/checksums.py then sends one HEAD per linked COG and
    hashes only files whose size, ETag or Last-Modified moved.
-4. **Overviews.** When the newest item of a national collection changed (a
-   new year, or a revised preliminary map), its overview grid, overview COG
+4. **Overviews.** When what a national overview is drawn from changed (a
+   new year, a renamed file, a COG replaced in place at the same href, or
+   new class colours; see overview_source), its overview grid, overview COG
    and thumbnail are rebuilt. The Fractional Cover overview is a fixed
    July-August 2025 mosaic and is not rebuilt by the sync.
 5. **Build.** tools/build.py regenerates build/catalog/. Unchanged
@@ -40,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import shutil
 import subprocess
@@ -51,7 +54,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import (  # noqa: E402
-    API, COLLECTIONS, DERIVED, GROUP_OF, PUBLIC_BASE, ROOT, SCENE_COLLECTION, UA, UPSTREAM,
+    API, CHECKSUMS, COLLECTIONS, DERIVED, GROUP_OF, PUBLIC_BASE, ROOT, SCENE_COLLECTION, UA, UPSTREAM,
     load_collections,
 )
 from renders import RENDER_SPECS, source_item  # noqa: E402
@@ -90,12 +93,19 @@ def pull(s: requests.Session) -> None:
         with gzip.open(gz, "rb") as src, (UPSTREAM / "items" / f"{cid}.jsonl").open("wb") as dst:
             shutil.copyfileobj(src, dst)
         gz.unlink()
+        # The overviews must match the harvest just pulled: keep a local file
+        # only when its bytes equal the published asset's file:checksum.
+        coll = s.get(f"{PUBLIC_BASE}/{GROUP_OF[cid]}/{cid}/collection.json", timeout=120)
+        coll.raise_for_status()
+        published = coll.json()["assets"]
         for spec in RENDER_SPECS[cid]:
             name = f"overview-{spec['name']}.tif"
             dst = DERIVED / cid / name
-            if not dst.exists():
-                if not download(s, f"{PUBLIC_BASE}/{GROUP_OF[cid]}/{cid}/{name}", dst):
-                    raise SystemExit(f"{cid}: published {name} is missing")
+            want = published.get(f"overview-{spec['name']}", {}).get("file:checksum")
+            if dst.exists() and want == "1220" + sha256_file(dst):
+                continue
+            if not download(s, f"{PUBLIC_BASE}/{GROUP_OF[cid]}/{cid}/{name}", dst):
+                raise SystemExit(f"{cid}: published {name} is missing")
     print("pulled the published state", file=sys.stderr)
 
 
@@ -121,9 +131,28 @@ def run(*args: str) -> None:
     subprocess.run([PY, *args], check=True, cwd=ROOT)
 
 
-def overview_source(cid: str) -> tuple:
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def overview_source(cid: str) -> list:
+    """Everything an overview is drawn from: the newest item's id, and for
+    each rendered asset its href, size, SHA-256 (tools/checksums.json) and
+    class table. A new year, a renamed file, a COG replaced in place or new
+    class colours all change it."""
+    checks = json.loads(CHECKSUMS.read_text()) if CHECKSUMS.exists() else {}
     it = source_item(cid)
-    return it["id"], sorted(a["href"] for a in it["assets"].values())
+    out = [it["id"]]
+    for key in sorted({spec["asset"] for spec in RENDER_SPECS[cid]}):
+        a = it["assets"][key]
+        meta = checks.get(a["href"], {})
+        out.append([key, a["href"], meta.get("size"), meta.get("sha256"),
+                    a.get("classification:classes"), a.get("bands")])
+    return out
 
 
 def main() -> int:
@@ -131,6 +160,8 @@ def main() -> int:
     ap.add_argument("--pull-only", action="store_true")
     ap.add_argument("--force", action="store_true", help="refresh every collection")
     ap.add_argument("--no-pull", action="store_true", help="use the local work directory as it is")
+    ap.add_argument("--full-scenes", action="store_true",
+                    help="fetch Fractional Cover in full, which drops scenes ThEO removed")
     args = ap.parse_args()
 
     s = session()
@@ -159,6 +190,8 @@ def main() -> int:
         reason = None
         if args.force:
             reason = "forced"
+        elif cid == SCENE_COLLECTION and args.full_scenes:
+            reason = "weekly full fetch"
         elif listed[cid] != old_cols.get(cid):
             reason = "collection JSON changed"
         else:
@@ -177,7 +210,9 @@ def main() -> int:
     if national:
         run("tools/fetch_upstream.py", "--only", *national)
     if SCENE_COLLECTION in due:
-        if args.force:
+        if args.force or args.full_scenes:
+            # In full: the API reports no item count, so a scene ThEO removes
+            # is only noticed by fetching everything (weekly in sync.yml).
             run("tools/fetch_upstream.py", "--only", SCENE_COLLECTION)
         else:
             since = datetime.fromisoformat(harvest_newest(SCENE_COLLECTION).replace("Z", "+00:00")) - OVERLAP
