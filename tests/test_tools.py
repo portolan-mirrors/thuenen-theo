@@ -185,6 +185,8 @@ def test_pull_redraw() -> None:
     import gzip
 
     def published(cid: str, stale: bool) -> dict:
+        if cid == "tree-species":
+            return {"assets": {}}
         assets = {}
         for spec in renders.RENDER_SPECS[cid]:
             assets[f"overview-{spec['name']}"] = {
@@ -231,6 +233,7 @@ def test_pull_redraw() -> None:
     check(("tools/fc_mosaic.py",) in calls, f"a stale Fractional Cover overview did not rebuild the mosaic: {calls}")
     check(("tools/warp_values.py", "fractional-cover") not in calls, "warp_values.py was run on the scene collection")
     check(("tools/warp_values.py", "soil-soc-stock") in calls, f"a stale national overview was not re-warped: {calls}")
+    check(("tools/warp_values.py", "tree-species") in calls, f"an overview the bucket lacks was not drawn: {calls}")
     check(("tools/overviews.py", "grassland-use") not in calls, "an overview with a current digest was redrawn")
     check(not any("soil-soc-stock/overview-" in u for u in downloaded), "a stale overview was downloaded")
     check(any("grassland-use/overview-" in u for u in downloaded), "a current overview was not downloaded")

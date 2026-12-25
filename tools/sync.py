@@ -10,7 +10,10 @@ Steps:
 1. **Pull.** Download the published harvest (``_sync/collections.json`` and
    ``_sync/items/*.jsonl.gz``) and the published overview COGs into the work
    directory, over public HTTPS. A fresh runner then holds what the last
-   publish was built from.
+   publish was built from. An overview that the bucket lacks, or whose
+   published ``thuenen:render_digest`` differs from its spec in
+   tools/renders.py, is redrawn instead (tools/fc_mosaic.py for Fractional
+   Cover, tools/warp_values.py otherwise).
 2. **Probe.** One request lists ThEO's collections; per mirrored collection
    one search request returns its most recently updated item. A collection
    is due when its JSON changed or that ``updated`` time is newer than the
@@ -25,7 +28,8 @@ Steps:
    new year, a renamed file, a COG replaced in place at the same href, or
    new class colours; see overview_source), its overview grid, overview COG
    and thumbnail are rebuilt. The Fractional Cover overview is a fixed
-   July-August 2025 mosaic and is not rebuilt by the sync.
+   July-August 2025 mosaic: new scenes do not rebuild it, only a changed
+   render spec (step 1).
 5. **Build.** tools/build.py regenerates build/catalog/. Unchanged
    collections keep their ``updated`` (tools/state.json).
 
