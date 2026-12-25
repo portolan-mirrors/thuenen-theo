@@ -37,7 +37,7 @@ EXPECT = {
     ("AGENTS.md", 1): "(100, 100)",
     ("AGENTS.md", 2): "Winter wheat",
     ("crop-types/crop-type-map-v302/AGENTS.md", 0): "Permanent grassland 5322603 ha",
-    ("crop-types/crop-type-map-latest/AGENTS.md", 0): "crop-type-map-latest-2026",
+    ("crop-types/crop-type-map-latest/AGENTS.md", 0): "crop-type-map-latest-",
     ("cropland-cover/fractional-cover/AGENTS.md", 0): "sentinel-2a",
     ("cropland-cover/fractional-cover/AGENTS.md", 1): "2026",
     ("grassland/grassland-use/AGENTS.md", 0): "2 182",

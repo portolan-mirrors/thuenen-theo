@@ -41,7 +41,8 @@ header, so the mirror leaves them out and ships its own.
 What the mirror adds over ThEO's STAC:
 
 - SHA-256 `file:checksum` for the 106 national COG files (about 90 GB, all
-  read once). The Fractional Cover scenes (1.47 TB) carry ThEO's size only.
+  read once). The Fractional Cover scenes (1.47 TB at the 2026-12-25 harvest) carry
+  ThEO's size only.
 - ThEO's `classification:classes` (colours and per-year pixel counts),
   bands, uncertainty assets and descriptions, unchanged, plus a "how to use"
   paragraph.

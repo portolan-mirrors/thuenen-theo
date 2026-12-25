@@ -205,7 +205,11 @@ def main() -> int:
         print("changed=false")
         return 0
 
-    before = {cid: overview_source(cid) for cid in due if cid != SCENE_COLLECTION}
+    # Every national collection, not only the due ones: checksums.py
+    # re-checks every COG, and a file replaced in place, or a redraw a failed
+    # commit lost, must still lead to a redraw.
+    all_national = [c for c in COLLECTIONS if c != SCENE_COLLECTION]
+    before = {cid: overview_source(cid) for cid in all_national}
     national = [c for c in due if c != SCENE_COLLECTION]
     if national:
         run("tools/fetch_upstream.py", "--only", *national)
@@ -222,7 +226,7 @@ def main() -> int:
         run("tools/fetch_upstream.py", "--collections-only")
     run("tools/checksums.py")
 
-    for cid in national:
+    for cid in all_national:
         if overview_source(cid) != before[cid] or args.force:
             print(f"{cid}: newest item changed; rebuilding its overview", file=sys.stderr)
             for f in (DERIVED / cid).glob("values-*.tif"):

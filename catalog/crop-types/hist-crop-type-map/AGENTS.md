@@ -1,8 +1,8 @@
 # hist-crop-type-map: agent guide
 
-Historical annual crop type maps, 1990 to 2023, 30 m, 14 harmonized
-classes (model v101). 34 items, grouped in decade subcatalogs (`1990s/` to
-`2020s/`); `items.parquet` lists all 34.
+Historical annual crop type maps since 1990, 30 m, 14 harmonized classes
+(model v101). One item per year, grouped in decade subcatalogs (`1990s/`,
+`2000s/`, ...); `items.parquet` lists them all.
 
 Each item has two assets:
 

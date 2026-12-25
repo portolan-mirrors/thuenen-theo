@@ -27,7 +27,7 @@ bands. ThEO's description says the fractions sum to
 1; in the stored integers they sum to 98 or 99 (measured in a 1 km window
 of `X0061_Y0044` on 2025-07-19). Each COG has internal overviews at 1/2,
 1/4 and 1/8 (80 m). Scene files carry ThEO's `file:size` and no checksum:
-this mirror does not download 1.47 TB to hash them.
+this mirror does not download the archive to hash it.
 
 The index is updated daily: the sync merges every item whose `updated`
 moved since the last run. At the harvest, the 363 items ThEO updated since

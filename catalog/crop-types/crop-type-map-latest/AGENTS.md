@@ -17,9 +17,12 @@ Which file is preliminary, from the item index:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
-SELECT id, assets.data.href AS href
+SELECT id, assets.data.href AS href,
+       NOT regexp_matches(assets.data.href, '_v302_COG\.tif$') AS preliminary
 FROM read_parquet('https://data.source.coop/portolan-mirrors/thuenen-theo/crop-types/crop-type-map-latest/items.parquet')
-WHERE NOT regexp_matches(assets.data.href, '_v302_COG\.tif$');
+ORDER BY id DESC LIMIT 1;
 ```
 
-It returns one row, `crop-type-map-latest-2026`.
+It returns the newest year and whether its map is preliminary. At the
+2026-12-25 harvest that was `crop-type-map-latest-2026`, preliminary; a
+year that ThEO has finalized links the v302 file and gives `false`.
