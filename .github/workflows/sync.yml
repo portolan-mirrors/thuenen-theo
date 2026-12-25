@@ -1,0 +1,179 @@
+name: Sync
+
+# Keep the mirror current with ThEO's STAC API (automated-catalog-updates
+# skill). Fractional Cover gains new scenes almost every day (on 2026-12-25,
+# 363 items had been updated that day), and the preliminary crop type map of
+# the current season is revised in place, so the job runs daily, after the
+# German working day.
+#
+# tools/sync.py pulls the published harvest, then probes ThEO: one request
+# lists the collections and one search per collection returns its most
+# recently updated item. Only due collections are fetched, Fractional Cover
+# incrementally (items updated since the last run). One HEAD per linked COG
+# finds replaced files, and only those are hashed. The job gates the build,
+# signs in with the org OIDC role, publishes only changed files, and a
+# separate job commits tools/state.json, tools/checksums.json and any new
+# thumbnail. See README.md, "How this mirror stays current".
+
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Refresh every collection, even when nothing changed upstream"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Rebuild and gate, publish nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-write
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      notices: ${{ steps.sync.outputs.notices }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      # The same tools as ci.yml. Keep the two in step.
+      - name: Install the build tools and validators
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gdal-bin
+          python -m pip install -r requirements.txt
+          npm install --global stac-node-validator@2.0.0
+
+      - name: Probe ThEO and refresh what changed
+        id: sync
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=()
+          [ "$FORCE" = "true" ] && args+=(--force)
+          python3 tools/sync.py "${args[@]}" | tee sync.log
+          tail -n 1 sync.log >> "$GITHUB_OUTPUT"
+          notices=$(grep '^notice:' sync.log | tr '\n' ' ' || true)
+          echo "notices=$notices" >> "$GITHUB_OUTPUT"
+
+      - name: Catalog gates
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          CI_LIGHT: "1"
+        run: python3 tests/run_all.py
+
+      # Saved before any bucket write, so a run that fails after it
+      # published still leaves the state it published from.
+      - name: Keep the new state
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sync-state
+          path: |
+            tools/state.json
+            tools/checksums.json
+            catalog/**/thumbnail.png
+          retention-days: 30
+
+      - name: Assume the Source Cooperative write role
+        if: steps.sync.outputs.changed == 'true' && inputs.dry_run != true
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      - name: Publish
+        if: steps.sync.outputs.changed == 'true' && inputs.dry_run != true
+        run: python3 tools/publish.py --confirm
+
+  # The only job with a repository write token, and no cloud credentials.
+  commit:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true' && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sync-state
+          path: synced
+
+      - name: Commit the new state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cp -r synced/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/state.json tools/checksums.json catalog
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "chore(sync): record the upstream state" -m "Published by $RUN_URL"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git pull --rebase "$remote" main
+          git push "$remote" HEAD:main
+
+  report:
+    needs: [sync, commit]
+    if: always() && (needs.sync.result == 'failure' || needs.commit.result == 'failure' || needs.sync.outputs.notices != '')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the sync issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NOTICES: ${{ needs.sync.outputs.notices }}
+          FAILED: ${{ needs.sync.result == 'failure' || needs.commit.result == 'failure' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          report() {  # title body
+            number=$(gh issue list -R "$REPO" --state open --search "in:title \"$1\"" \
+              --json number,title --jq "map(select(.title == \"$1\")) | .[0].number // empty")
+            if [ -n "$number" ]; then
+              gh issue comment "$number" -R "$REPO" --body "$2"
+            else
+              gh issue create -R "$REPO" --title "$1" --body "$2"
+            fi
+          }
+          if [ "$FAILED" = "true" ]; then
+            report "Scheduled sync failed" \
+              "The scheduled sync failed: $RUN_URL. See README.md, \"How this mirror stays current\"."
+          fi
+          if [ -n "$NOTICES" ]; then
+            report "ThEO lists a collection this mirror does not carry" \
+              "$NOTICES Review it (licence, content) before adding it to GROUPS in tools/config.py. Run: $RUN_URL"
+          fi
