@@ -357,7 +357,7 @@ def thumbnail_asset(cid: str, cdir: Path) -> dict:
         raise SystemExit(f"{cid}: no {src.relative_to(DOCS.parent)}: run tools/thumbnails.py")
     shutil.copy2(src, cdir / "thumbnail.png")
     return {"href": "./thumbnail.png", "type": "image/png", "roles": ["thumbnail"],
-            "title": docs.THUMB_TITLES.get(cid, "Thumbnail"),
+            "title": docs.thumb_title(cid, None if cid == SCENE_COLLECTION else source_item(cid)),
             "description": "A 3:2 preview of the default style over a light basemap, for catalog cards.",
             **file_fields(cdir / "thumbnail.png")}
 

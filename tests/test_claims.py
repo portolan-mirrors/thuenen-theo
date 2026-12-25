@@ -57,6 +57,12 @@ def classes(obj: dict, asset: str) -> list[dict]:
     return obj["assets"][asset]["classification:classes"]
 
 
+def contiguous(years: list[str], first: str, at_least: int) -> bool:
+    """Every year from `first` to the newest, at least `at_least` of them."""
+    ys = sorted(int(y) for y in years)
+    return bool(ys) and ys[0] == int(first) and ys == list(range(ys[0], ys[-1] + 1)) and len(ys) >= at_least
+
+
 def main() -> int:
     if not CAT.is_dir():
         print("no build/catalog/: run tools/build.py first")
@@ -80,9 +86,12 @@ def main() -> int:
                 check(a[k] == by_year[y][k], f"latest {y}: {k} differs from v302")
         if not a["href"].endswith("_v302_COG.tif"):
             prelim.append(it["id"])
-    check(len(prelim) == 1 and prelim[0] == latest[-1]["id"],
-          f"exactly the newest latest year should be preliminary, found {prelim}")
-    check(len(v302) == 9 and len(latest) == 10, f"v302 {len(v302)} items, latest {len(latest)}")
+    # Counts grow by a year at a time, so they are checked as floors and
+    # contiguous ranges: a new year passes, a lost one fails.
+    check(len(prelim) <= 1 and (not prelim or prelim[0] == latest[-1]["id"]),
+          f"only the newest latest year may be preliminary, found {prelim}")
+    check(set(by_year) <= {i["id"][-4:] for i in latest}, "latest lacks a finalized v302 year")
+    check(contiguous([i["id"][-4:] for i in v302], "2017", 9), f"v302 years {[i['id'][-4:] for i in v302]}")
 
     # Classes.
     for it in v302:
@@ -92,7 +101,7 @@ def main() -> int:
     check({c["value"] for c in classes(hist[0], "crop_type")} ==
           {110, 120, 130, 200, 1401, 1402, 1501, 1502, 1601, 1603, 3003, 4001, 4002, 4003},
           "hist-crop-type-map codes differ from the guide")
-    check(len(hist) == 34, f"hist-crop-type-map has {len(hist)} items, the guide says 34")
+    check(contiguous([i["id"][-4:] for i in hist], "1990", 34), "hist-crop-type-map years are not 1990 onwards")
     check(len(hist[0]["assets"]["cso"]["bands"]) == 12, "cso is not 12 bands")
     check([(c["value"], "count" in c) for c in classes(wc[0], "data")] ==
           [(1, False), (2, False), (3, False), (4, False)], "winter-cover classes differ from the guide")
@@ -142,7 +151,8 @@ def main() -> int:
     # Fractional Cover: scale in item_assets only; platforms.
     fc = collection("cropland-cover", "fractional-cover")
     part = sorted((CAT / "cropland-cover" / "fractional-cover" / "index").glob("year=*/items.parquet"))
-    check(len(part) == 10, f"{len(part)} Fractional Cover partitions, the guide says ten years")
+    check(contiguous([p.parent.name.removeprefix("year=") for p in part], "2017", 10),
+          f"Fractional Cover partitions {[p.parent.name for p in part]} are not every year from 2017")
     platforms = set()
     for p in part:
         platforms |= set(pq.read_table(p, columns=["platform"]).column("platform").to_pylist())

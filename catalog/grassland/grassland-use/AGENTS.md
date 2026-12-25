@@ -1,6 +1,6 @@
 # grassland-use: agent guide
 
-Annual grassland mowing maps, 2017 to 2025. One item per year, asset `data`:
+Annual grassland mowing maps since 2017. One item per year, asset `data`:
 a 10 m int16 COG with seven bands, nodata -9999 on every band.
 
 | Band | Name | Meaning |
@@ -25,6 +25,9 @@ import rasterio
 
 href = "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2025_SUM_DOY_v2_COG.tif"
 with rasterio.open(href) as ds:
-    count, first = next(ds.sample([(4290000, 3290000)], indexes=[1, 2]))
+    count, first = next(ds.sample([(4508225, 3108715)], indexes=[1, 2]))
 print(count, first)
 ```
+
+This prints `2 182`: two mowing events in 2025, the first on day 182
+(1 July). Outside grassland both bands are -9999.

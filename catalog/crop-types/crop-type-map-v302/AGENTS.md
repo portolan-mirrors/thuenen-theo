@@ -1,6 +1,6 @@
 # crop-type-map-v302: agent guide
 
-Finalized annual crop type maps of Germany, 2017 to 2025, model v302. One
+Finalized annual crop type maps of Germany since 2017, model v302. One
 item per year (`crop-type-map-v302-<year>`), one asset `data`: a 10 m uint16
 COG of class codes in EPSG:3035, 90,000 rows by 66,000 columns, nodata 0.
 
@@ -13,7 +13,7 @@ COG of class codes in EPSG:3035, 90,000 rows by 66,000 columns, nodata 0.
   permanent grassland.
 - **Area.** One pixel is 100 m², so ThEO's `count` divided by 100 is hectares.
 - **Stable.** ThEO does not modify a finalized year. For the newest season,
-  use `crop-type-map-latest`, which links these same files for 2017 to 2025.
+  use `crop-type-map-latest`, which links these same files for every finalized year.
 
 Area per class for 2025 from ThEO's own counts, no raster read needed:
 

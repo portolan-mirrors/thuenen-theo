@@ -13,7 +13,7 @@ catalog, so they can be browsed, queried and found next to other open data.
 
 | Group | Collections |
 |---|---|
-| [Crop types](crop-types/README.md) | finalized maps v302 (2017 to 2025), the latest timeline with the preliminary current season, historical maps 1990 to 2023 |
+| [Crop types](crop-types/README.md) | finalized annual maps v302 since 2017, the latest timeline with the preliminary current season, historical maps 1990 to 2023 |
 | [Grassland](grassland/README.md) | mowing events per year, grassland age |
 | [Cropland soils](soil/README.md) | organic carbon stock and content, clay content (each with an uncertainty map), the bare-soil reflectance composite |
 | [Cropland cover through the year](cropland-cover/README.md) | winter cover per winter, the Fractional Cover scene archive |

@@ -15,7 +15,7 @@ ThEO's STAC.
 
 ## What is mirrored
 
-| Group | Collection | Items | Layout |
+| Group | Collection | Items at the 2026-12-25 harvest | Layout |
 |---|---|---|---|
 | crop-types | `crop-type-map-v302` | 9 (2017 to 2025) | item per year |
 | crop-types | `crop-type-map-latest` | 10 (2017 to 2026, 2026 preliminary) | item per year |
@@ -103,6 +103,7 @@ $PY tools/overviews.py                           # overview COGs
 $PY tools/thumbnails.py                          # catalog/**/thumbnail.png (look at each)
 $PY tools/build.py                               # build/catalog/
 $PY tests/run_all.py                             # gates
+$PY tests/test_queries.py --live                # every documented block, against the bucket
 ```
 
 Instead of the first five steps, `tools/sync.py --pull-only` fetches the
@@ -140,11 +141,14 @@ runs daily at 21:17 UTC, with no person or agent in the loop:
    twelve searches).
 3. **Refresh.** Due collections are fetched again; Fractional Cover only
    incrementally, with the CQL2 filter `updated > TIMESTAMP(...)` from one
-   day before the harvest's newest `updated`, merged by id.
+   day before the harvest's newest `updated`, merged by id. On Sundays it
+   is fetched in full instead (`--full-scenes`): ThEO's API reports no item
+   count, so only a full fetch notices a scene ThEO removed.
    `tools/checksums.py` sends one HEAD per national COG and hashes only
    files whose size, ETag or Last-Modified moved.
-4. **Redraw.** A national collection whose newest item changed (a new
-   year, a revised preliminary map) gets a new overview and thumbnail. The
+4. **Redraw.** A national collection whose overview source changed (a new
+   year, a renamed or re-uploaded COG, new class colours) gets a new
+   overview and thumbnail; the thumbnail title names the new period. The
    Fractional Cover overview is a fixed 2025 mosaic and is not redrawn.
 5. **Build and gate.** `tools/build.py`, then `tests/run_all.py`. A
    collection's `updated` moves only when its content digest does.
@@ -152,9 +156,15 @@ runs daily at 21:17 UTC, with no person or agent in the loop:
    `arn:aws:iam::939788573396:role/source-coop-portolan-mirrors` through
    GitHub OIDC (no repository secret) and `tools/publish.py` uploads only
    files whose bytes changed. It never deletes.
-7. **Commit.** A separate job with repository write access and no cloud
+7. **Check.** A job with no cloud credentials runs
+   `tests/test_queries.py --live`: every SQL and Python block in the
+   published guides, and each result a guide states, against the bucket
+   and ThEO. It runs after every successful sync, so daily.
+8. **Commit.** A separate job with repository write access and no cloud
    credentials commits `tools/state.json`, `tools/checksums.json` and any
-   new thumbnail.
+   new thumbnail. `_sync/` is uploaded last, after the root catalog, so a
+   partly failed publish leaves the old harvest in place and the next run
+   tries again.
 
 A failed run opens or updates the issue "Scheduled sync failed". A
 collection that ThEO adds opens "ThEO lists a collection this mirror does
@@ -169,9 +179,11 @@ If the commit job fails after a publish, the bucket is ahead of git, and
 Re-run the commit job, or commit the files from the run's `sync-state`
 artifact (kept 30 days) in a pull request.
 
-The sync does not delete: a scene or year ThEO removes stays in the bucket
-until a maintainer prunes it, though the next build drops it from the
-index. It does not re-check the CORS headers of ThEO's server.
+The sync does not delete from the bucket: a scene ThEO removes leaves the
+index at the next Sunday's full fetch, and a removed national item at the
+next fetch of its collection, but an orphaned file stays in the bucket
+until a maintainer prunes it. It does not re-check the CORS headers of
+ThEO's server.
 
 ## Licence
 

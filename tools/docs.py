@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import API, BROWSER, DOCS, GROUP_OF, GROUPS, SINGLE_FILE  # noqa: E402
+from config import API, BROWSER, DOCS, GROUP_OF, GROUPS, SCENE_COLLECTION, SINGLE_FILE  # noqa: E402
 from renders import RENDER_SPECS, legend  # noqa: E402
 
 SOURCE_COOP = "https://source.coop/portolan-mirrors/thuenen-theo"
@@ -24,20 +24,40 @@ FC_MOSAIC_DESCRIPTION = (
     "stretched from 0 to 100 %). Built by tools/fc_mosaic.py. Its pixels are colours, not fractions: use "
     "the scene COGs for analysis."
 )
+# {period} is filled from the item the overview and thumbnail are drawn from
+# (renders.source_item), so a redrawn thumbnail never keeps an old year.
 THUMB_TITLES = {
-    "crop-type-map-v302": "Crop types 2025, Magdeburger Börde and the Harz",
-    "crop-type-map-latest": "Crop types 2026 (preliminary), Magdeburger Börde and the Harz",
-    "hist-crop-type-map": "Crop types 2023, 14 classes, Magdeburger Börde and the Harz",
-    "grassland-use": "Mowing events 2025, East Frisia and the Ems",
+    "crop-type-map-v302": "Crop types {period}, Magdeburger Börde and the Harz",
+    "crop-type-map-latest": "Crop types {period}, Magdeburger Börde and the Harz",
+    "hist-crop-type-map": "Crop types {period}, 14 classes, Magdeburger Börde and the Harz",
+    "grassland-use": "Mowing events {period}, East Frisia and the Ems",
     "grassland-age": "Year of the last land-use change on grassland, East Frisia and the Ems",
     "soil-soc-stock": "Soil organic carbon stock, northwest Germany",
     "soil-soc-content": "Soil organic carbon content, northwest Germany",
     "soil-clay-content": "Clay content, Saxony and Thuringia",
     "soil-reflectance-composite": "Bare-soil reflectance, true colour, Saxony and Thuringia",
-    "winter-cover": "Winter cover 2025/26, Saxony-Anhalt",
+    "winter-cover": "Winter cover {period}, Saxony-Anhalt",
     "fractional-cover": "Fractional cover, summer 2025, Saxony-Anhalt",
-    "tree-species": "Dominant tree species 2022/2023, Black Forest",
+    "tree-species": "Dominant tree species {period}, Black Forest",
 }
+
+
+def thumb_period(cid: str, item: dict) -> str:
+    """The period an item shows, as a thumbnail title gives it."""
+    iid = item["id"]
+    if cid == "tree-species":
+        return iid.removeprefix("tree-species-").replace("-", "/")
+    year = int(iid[-4:])
+    if cid == "winter-cover":
+        return f"{year}/{(year + 1) % 100:02d}"
+    if cid == "crop-type-map-latest" and not item["assets"]["data"]["href"].endswith("_v302_COG.tif"):
+        return f"{year} (preliminary)"
+    return str(year)
+
+
+def thumb_title(cid: str, item: dict | None) -> str:
+    title = THUMB_TITLES.get(cid, "Thumbnail")
+    return title.format(period=thumb_period(cid, item)) if "{period}" in title else title
 
 FTW_NOTE = (
     "**Overlap with Fields of the World.** The registry's FTW "
@@ -48,7 +68,7 @@ FTW_NOTE = (
     "from the later model, {model}."
 )
 MODEL = {
-    "crop-type-map-v302": "v302 (Pham et al., 2024), 2017 to 2025, finalized",
+    "crop-type-map-v302": "v302 (Pham et al., 2024), finalized years since 2017",
     "crop-type-map-latest": "v302 (Pham et al., 2024), 2017 to the preliminary current season",
     "hist-crop-type-map": "the historical 1D-CNN maps v101 (Tetteh et al., 2026), 1990 to 2023, in 14 classes",
 }
@@ -68,13 +88,27 @@ def _items_sentence(cid: str, items: list) -> str:
     return f"{len(items)} items, as in ThEO's STAC, each linking its COG in place."
 
 
+PROVENANCE_MAPS = (
+    "The item metadata is ThEO's, with three changes: `proj:epsg` becomes `proj:code` (projection v2.0.0), "
+    "each asset gets an SHA-256 `file:checksum` this mirror computed by reading the file, and ThEO's PNG "
+    "thumbnails are dropped because Thünen's server sends them without a CORS header. ")
+PROVENANCE_SCENES = (
+    "Each scene row is ThEO's item with three changes: `proj:epsg` becomes `proj:code` (projection v2.0.0), "
+    "the band `raster:scale` (0.01) is copied in from ThEO's collection `item_assets`, and ThEO's PNG "
+    "thumbnail is dropped because Thünen's server sends it without a CORS header. The scene COGs carry "
+    "ThEO's `file:size` and no checksum: this mirror does not read 1.47 TB to hash them. ")
+
+
 def collection_description(cid: str, up: dict, items: list) -> str:
     extra = [
         "",
         f"**In this mirror.** The description above is ThEO's own. {_items_sentence(cid, items)} "
-        "The data browser draws the full-resolution COGs from Thünen's server with ThEO's class colours or "
-        "the measured legend, and a zoom-10 overview covers the whole country. Queries, band meanings and "
-        "quirks are in [AGENTS.md](AGENTS.md).",
+        + ("The data browser draws a July to August 2025 mosaic of the scenes as an overview; the scenes "
+           "themselves are read from their COGs on Thünen's server. "
+           if cid == SCENE_COLLECTION else
+           "The data browser draws the full-resolution COGs from Thünen's server with ThEO's class colours or "
+           "the measured legend, and a zoom-10 overview covers the whole country. ")
+        + "Queries, band meanings and quirks are in [AGENTS.md](AGENTS.md).",
     ]
     if cid in MODEL:
         extra += ["", FTW_NOTE.format(model=MODEL[cid])]
@@ -139,7 +173,9 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
         size = f", {a['file:size'] / 1e6:,.1f} MB" if "file:size" in a else ""
         lines.append(f"| `{key}` | {where} | {a.get('title', '')}{size} |")
     if coll.get("item_assets"):
-        lines += ["", "Each item carries these assets (ThEO's `item_assets`):", "",
+        source = ("this mirror's year items; the scene rows carry ThEO's `data` asset"
+                  if cid == SCENE_COLLECTION else "ThEO's `item_assets`")
+        lines += ["", f"Each item carries these assets ({source}):", "",
                   "| Asset | Roles | What |", "|---|---|---|"]
         for key, a in coll["item_assets"].items():
             lines.append(f"| `{key}` | {', '.join(a.get('roles', []))} | {a.get('title', a.get('description', ''))} |")
@@ -164,11 +200,9 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
         "", "## Provenance", "",
         f"Harvested from ThEO's STAC API ([collection JSON]({API}/collections/{cid})) by "
         "[tools/fetch_upstream.py](https://github.com/portolan-mirrors/thuenen-theo/blob/main/tools/fetch_upstream.py). "
-        "The item metadata is ThEO's, with three changes: `proj:epsg` becomes `proj:code` (projection v2.0.0), "
-        "each asset gets an SHA-256 `file:checksum` this mirror computed by reading the file, and ThEO's PNG "
-        "thumbnails are dropped because Thünen's server sends them without a CORS header. "
-        f"The collection's `updated` is the time this mirror last saw its upstream content change; "
-        f"`thuenen:source_updated` is the newest `updated` among ThEO's items. Source repository: "
+        + (PROVENANCE_SCENES if cid == SCENE_COLLECTION else PROVENANCE_MAPS) +
+        "The collection's `updated` is the time this mirror last saw its upstream content change; "
+        "`thuenen:source_updated` is the newest `updated` among ThEO's items. Source repository: "
         "[portolan-mirrors/thuenen-theo](https://github.com/portolan-mirrors/thuenen-theo).",
         "",
     ]

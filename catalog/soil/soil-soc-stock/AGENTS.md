@@ -20,8 +20,11 @@ Prediction and interval at one point:
 import rasterio
 
 base = "https://eodata.thuenen.de/cog/soil_soc_stock/"
-pt = [(4290000, 3290000)]
+pt = [(4641700, 3188000)]
 for name in ("soc_stock.tif", "soc_stock_uncertainty.tif"):
     with rasterio.open(base + name) as ds:
         print(name, next(ds.sample(pt))[0])
 ```
+
+This prints 99 for `soc_stock.tif` and 8 for `soc_stock_uncertainty.tif`:
+99 Mg/ha with a 95 % interval of ±8 Mg/ha.

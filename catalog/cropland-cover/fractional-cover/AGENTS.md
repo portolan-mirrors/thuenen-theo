@@ -17,7 +17,7 @@ Too many scenes for one STAC item each. Instead:
   `proj:code` and the band scale filled in (below).
 - one STAC item per year (`fractional-cover-YYYY`) whose `index` asset is
   that partition, with `table:columns` describing every column;
-- `items.parquet`: the ten year items.
+- `items.parquet`: one row per year item.
 
 A scene COG has 3000 x 3000 pixels of 10 m in EPSG:3035 and three uint8
 bands, `npv`, `pv`, `soil`, nodata 255. The values are percent:
@@ -48,14 +48,20 @@ WHERE "force:tile" = 'X0061_Y0044'
 ORDER BY datetime;
 ```
 
-Every year at once, by the hive key:
+Every year at once, by the hive key. DuckDB cannot expand a glob over
+HTTPS, so this reads the bucket behind Source Cooperative
+(`partition:glob`), which lists anonymously:
 
 ```sql
+INSTALL httpfs; LOAD httpfs;
+CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2');
 SELECT year, count(*) AS scenes
-FROM read_parquet('https://data.source.coop/portolan-mirrors/thuenen-theo/cropland-cover/fractional-cover/index/year=*/items.parquet',
+FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/thuenen-theo/cropland-cover/fractional-cover/index/year=*/items.parquet',
                   hive_partitioning = true)
 GROUP BY year ORDER BY year;
 ```
+
+It returns one row per year since 2017.
 
 Tile `X0061_Y0044` covers EPSG:3035 x 4,286,026 to 4,316,026 and y
 3,224,920 to 3,254,920, around Hannover. Read one scene's fractions in a
