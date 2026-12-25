@@ -1,0 +1,50 @@
+{
+ "crop-type-map-latest": {
+  "digest": "eb417ab79a48ffad0c702818e16f7d216e02fa294d347baf2753604e36ac23fb",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "crop-type-map-v302": {
+  "digest": "b4745aeee980fd81d379178525d86339ac1d20223c81efdebb250ab36b50438b",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "fractional-cover": {
+  "digest": "1e8d9f463c0da3d8159d2904cbe457e7d04e4ec80ad6fdc645c2aed96220ae97",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "grassland-age": {
+  "digest": "79a17386556552b70e4b7af268bced163c0c8a3adf2f356f2d62d250007324fc",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "grassland-use": {
+  "digest": "358ac6a3c715caf8e21616f8073dc612b9f51f3b3ea2ae30cc1a9e920246a83d",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "hist-crop-type-map": {
+  "digest": "47ea5140e3d27b3f3713a5b3b613ef15d7d3f89bb895ef38318af6c6cf8d149e",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "soil-clay-content": {
+  "digest": "3e9b4426c8f8a65cd40cc70495f380f71d1b39f6d4b4446c299ed1e1a47cdbb8",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "soil-reflectance-composite": {
+  "digest": "c22a09c2e4925d893d5b502437750a42e3dba9972df1a24688703ad9459739c6",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "soil-soc-content": {
+  "digest": "8053734cdf31987d88ba2eb9a21ced1cd9c927f91db04de36720d70b03a5abd2",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "soil-soc-stock": {
+  "digest": "766ff9bb3c6c855c3d0af6195aed9591481a9ae56bf4586391caafac5da21de3",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "tree-species": {
+  "digest": "8b86fccbdb5bc9163943689b471226db6108897b470205f2793f820895ca74cf",
+  "updated": "2026-12-25T15:19:47Z"
+ },
+ "winter-cover": {
+  "digest": "5539d9f7af25425639019b89c200620d36756bd5abd2765e1df49a3354d013ae",
+  "updated": "2026-12-25T15:19:47Z"
+ }
+}

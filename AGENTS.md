@@ -30,45 +30,42 @@ One canonical home per fact. If a value like a color, URL, or policy line exists
 
 ## This Repository
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+The Portolan mirror of Thünen's ThEO STAC API: build, sync and publish
+tooling for `https://data.source.coop/portolan-mirrors/thuenen-theo/`.
+README.md says what is mirrored and how the sync works;
+docs/decisions.md says why.
 
 ### The publish boundary
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+`build/catalog/` (`publish_dir`) is the published catalog, and
+`tools/build.py` generates all of it. `catalog/` holds only the
+hand-written inputs: the root `catalog.json`, README.md and AGENTS.md
+files, and the committed thumbnails. Never add a path outside `publish_dir`
+to `tools/publish.py`.
 
 ### Data never enters git
 
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+The COGs stay on `eodata.thuenen.de` and are linked in place. Never commit
+a GeoParquet, COG or harvest file: the item indexes, overviews and the
+`_sync/` harvest are generated and published, and CI pulls them back with
+`tools/sync.py --pull-only`. Thumbnails (PNG, 1.3 MB at most) are the
+exception, because the sync cannot judge one.
+
+### Upstream is fragile at scale
+
+ThEO throttles a single unranged stream to about 370 KB/s. Use parallel
+ranged reads for whole files (`tools/checksums.py`, 12 workers), and do not
+run more than one bulk job against `eodata.thuenen.de` at a time.
 
 ### The conformance allow-list
 
-`ACCEPTED` in `tests/test_conformance.py` ships empty. Never add an entry
-without a matching row in `docs/conformance.md` giving the rule, where it
-fires, why it is accepted, and the issue tracking its removal.
+`ACCEPTED` in `tests/test_conformance.py` holds only rules with a row in
+`docs/conformance.md` giving the rule, where it fires, why it is accepted,
+and the issue tracking its removal.
 
 ### Published agent guides
 
-Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
-measured from the data. An invented join key or column name produces a
-confident wrong answer that nothing downstream catches.
-
-### The links back to this repository
-
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
-
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.
+Every claim in a `catalog/**/AGENTS.md` is either quoted from ThEO's STAC
+or measured from the files, and every query in them has been run. An
+invented code, column or grid fact produces a confident wrong answer that
+nothing downstream catches. `tests/test_claims.py` checks the claims it can.

@@ -1,32 +1,53 @@
-# Example Catalog
+# Thünen Earth Observation (ThEO): a Portolan mirror
 
-TODO(setup): replace this file. It is the front door to the published catalog,
-the page people land on at the public base URL. It is not the same document as
-the README in the repository root, which is never published.
+[Open in the data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/thuenen-theo/catalog.json) ·
+[Source repository](https://github.com/portolan-mirrors/thuenen-theo) ·
+[Report a problem](https://github.com/portolan-mirrors/thuenen-theo/issues) ·
+[Agent guide](AGENTS.md)
 
-## What is here
+The [Thünen Institute](https://www.thuenen.de/) publishes national Earth
+observation products for German agriculture, soils and forests through its
+[ThEO STAC API](https://eodata.thuenen.de/stac/api/v1/). This catalog mirrors
+all twelve of its collections as a [Portolan](https://www.portolan-sdi.org/)
+catalog, so they can be browsed, queried and found next to other open data.
 
-TODO(setup): the datasets, in one paragraph. Say what each collection covers,
-the area and the time range, and what a reader can do with it.
+| Group | Collections |
+|---|---|
+| [Crop types](crop-types/README.md) | finalized maps v302 (2017 to 2025), the latest timeline with the preliminary current season, historical maps 1990 to 2023 |
+| [Grassland](grassland/README.md) | mowing events per year, grassland age |
+| [Cropland soils](soil/README.md) | organic carbon stock and content, clay content (each with an uncertainty map), the bare-soil reflectance composite |
+| [Cropland cover through the year](cropland-cover/README.md) | winter cover per winter, the Fractional Cover scene archive |
+| [Forest](forest/README.md) | dominant tree species, 2017/2018 and 2022/2023 |
 
-## License
+## How the mirror works
 
-TODO(setup): the SPDX identifier, or `other` with a link to the terms. Say who
-holds the rights and what a reuser has to attribute.
+The COGs stay on Thünen's server (`eodata.thuenen.de`), which answers
+cross-origin range requests, and every data asset links them in place. This
+mirror adds:
 
-## Provenance
+- STAC 1.1 metadata built from ThEO's own, with ThEO's class tables,
+  uncertainty bands and descriptions kept, and an SHA-256 checksum for each
+  national map file;
+- a stac-geoparquet item index per collection, and for Fractional Cover a
+  scene index with one partition per year;
+- a colour overview and a MapLibre style per map, in ThEO's class colours or
+  a measured legend, and a render that the data browser applies to the
+  full-resolution COGs;
+- guides for people and for agents.
 
-TODO(setup): where the data came from. Say whether this catalog is the official
-publication from the producing organization, or a mirror of someone else's data.
-If it is a mirror, link the upstream and say how often it syncs.
+A scheduled job reads ThEO's API every day and republishes what changed. See
+the source repository for how.
 
-## Access
+## Licence and attribution
 
-TODO(setup): one query someone can run without downloading anything, against a
-real published file. Run it before you paste it.
+ThEO's STAC states `CC-BY-4.0` for every collection
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Credit the
+Thünen Institute, Thünen Earth Observation (ThEO), and cite the publication
+or Zenodo record listed in each collection. Several extents use ATKIS
+Basis-DLM (© GeoBasis-DE / BKG), as ThEO's descriptions note.
 
-```sql
--- Example shape. Replace the URL and the columns with your own.
-INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
-SELECT count(*) FROM 'https://example.invalid/prefix/collection/data.parquet';
-```
+## Contact
+
+This mirror is maintained by Portolan Mirrors,
+[nissim@radiant.earth](mailto:nissim@radiant.earth). Questions about the data
+itself go to ThEO, through the [ThEO portal](https://eodata.thuenen.de/).

@@ -1,0 +1,251 @@
+"""The generated prose: collection descriptions, READMEs, and group guides.
+
+Every number written here is computed from the harvest or the built files at
+build time. ThEO's own descriptions are copied verbatim and say so.
+Hand-written guides live in catalog/: the root README.md and AGENTS.md, and
+one AGENTS.md per collection, which build.py copies in unchanged.
+"""
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from config import API, BROWSER, DOCS, GROUP_OF, GROUPS, SINGLE_FILE  # noqa: E402
+from renders import RENDER_SPECS, legend  # noqa: E402
+
+SOURCE_COOP = "https://source.coop/portolan-mirrors/thuenen-theo"
+FC_MOSAIC_LABEL = "summer 2025 mosaic"
+FC_MOSAIC_DESCRIPTION = (
+    "Fractional cover, July and August 2025: for each FORCE tile, the newest valid observation of each "
+    "pixel in that window, read from the scene COGs' coarsest internal overview (80 m) and drawn as 8-bit "
+    "RGBA in Web Mercator at zoom 10 (red = bare soil, green = green vegetation, blue = residues, each "
+    "stretched from 0 to 100 %). Built by tools/fc_mosaic.py. Its pixels are colours, not fractions: use "
+    "the scene COGs for analysis."
+)
+THUMB_TITLES = {
+    "crop-type-map-v302": "Crop types 2025, Magdeburger Börde and the Harz",
+    "crop-type-map-latest": "Crop types 2026 (preliminary), Magdeburger Börde and the Harz",
+    "hist-crop-type-map": "Crop types 2023, 14 classes, Magdeburger Börde and the Harz",
+    "grassland-use": "Mowing events 2025, East Frisia and the Ems",
+    "grassland-age": "Year of the last land-use change on grassland, East Frisia and the Ems",
+    "soil-soc-stock": "Soil organic carbon stock, northwest Germany",
+    "soil-soc-content": "Soil organic carbon content, northwest Germany",
+    "soil-clay-content": "Clay content, Saxony and Thuringia",
+    "soil-reflectance-composite": "Bare-soil reflectance, true colour, Saxony and Thuringia",
+    "winter-cover": "Winter cover 2025/26, Saxony-Anhalt",
+    "fractional-cover": "Fractional cover, summer 2025, Saxony-Anhalt",
+    "tree-species": "Dominant tree species 2022/2023, Black Forest",
+}
+
+FTW_NOTE = (
+    "**Overlap with Fields of the World.** The registry's FTW "
+    "[harmonized-field-data](https://source.coop/ftw/harmonized-field-data) catalog holds one German crop "
+    "layer, `de_thuenen`: field polygons (fiboa) vectorized from Thünen's earlier crop type maps for "
+    "2017 to 2021 (Blickensdörfer et al., 2022, Sentinel-1, Sentinel-2 and Landsat, "
+    "[Zenodo 10619783](https://doi.org/10.5281/zenodo.10619783)). This collection holds Thünen's own rasters "
+    "from the later model, {model}."
+)
+MODEL = {
+    "crop-type-map-v302": "v302 (Pham et al., 2024), 2017 to 2025, finalized",
+    "crop-type-map-latest": "v302 (Pham et al., 2024), 2017 to the preliminary current season",
+    "hist-crop-type-map": "the historical 1D-CNN maps v101 (Tetteh et al., 2026), 1990 to 2023, in 14 classes",
+}
+
+
+def _items_sentence(cid: str, items: list) -> str:
+    if cid == "fractional-cover":
+        rows = sum(y["rows"] for y in items)
+        return (f"{rows:,} single-date tile scenes, too many for one JSON file each: the catalog holds one "
+                f"item per year ({len(items)} years), whose `index` asset is that year's stac-geoparquet "
+                "partition of ThEO's items, one row per scene.")
+    if cid in SINGLE_FILE:
+        return "One map, so the COG is a collection asset (single-file layout), with no item."
+    if len(items) == 1:
+        return ("One item, as in ThEO's STAC, holding the prediction and its uncertainty map, "
+                "each linked in place.")
+    return f"{len(items)} items, as in ThEO's STAC, each linking its COG in place."
+
+
+def collection_description(cid: str, up: dict, items: list) -> str:
+    extra = [
+        "",
+        f"**In this mirror.** The description above is ThEO's own. {_items_sentence(cid, items)} "
+        "The data browser draws the full-resolution COGs from Thünen's server with ThEO's class colours or "
+        "the measured legend, and a zoom-10 overview covers the whole country. Queries, band meanings and "
+        "quirks are in [AGENTS.md](AGENTS.md).",
+    ]
+    if cid in MODEL:
+        extra += ["", FTW_NOTE.format(model=MODEL[cid])]
+    return up["description"].rstrip() + "\n" + "\n".join(extra)
+
+
+def scene_year_description(y: dict) -> str:
+    return (f"The {y['year']} partition of the Fractional Cover scene index: {y['rows']:,} stac-geoparquet rows, "
+            f"one per ThEO item, over {y['tiles']} FORCE tiles, observed {y['first'][:10]} to {y['last'][:10]}. "
+            f"The rows link {y['bytes'] / 1e9:.1f} GB of COGs in place on eodata.thuenen.de.")
+
+
+def _legend_md(cid: str, coll: dict) -> list[str]:
+    out = []
+    ia = coll.get("item_assets") or coll["assets"]
+    for spec in RENDER_SPECS[cid]:
+        asset = ia.get(spec["asset"], {})
+        rows = legend(spec, asset)
+        out += ["", f"**{spec['title']}**" + (" (default style)" if spec is RENDER_SPECS[cid][0] else "")]
+        if spec["kind"] == "rgb":
+            out.append(f"Bands {spec['bidx']} as red, green, blue, each stretched linearly over "
+                       f"{spec['rescale'][0][0]} to {spec['rescale'][0][1]}.")
+            continue
+        out += ["", "| Value | Meaning | Colour |", "|---|---|---|"]
+        for r in rows:
+            v = r.get("value")
+            if v is None:
+                lo = "" if r["min"] is None else r["min"]
+                hi = "" if r["max"] is None else r["max"]
+                v = f"{lo} to {hi}" if lo != "" and hi != "" else (f"< {hi}" if lo == "" else f"≥ {lo}")
+            out.append(f"| {v} | {r['label']} | `{r['color']}` |")
+    return out
+
+
+def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Path) -> None:
+    src = DOCS / GROUP_OF[cid] / cid / "AGENTS.md"
+    if not src.exists():
+        raise SystemExit(f"{cid}: no hand-written {src.relative_to(DOCS.parent)}")
+    shutil.copy2(src, cdir / "AGENTS.md")
+    rel = f"{GROUP_OF[cid]}/{cid}"
+    lines = [
+        f"# {up['title']}",
+        "",
+        f"A mirror of ThEO's [{cid}]({BROWSER}/{cid}) collection, part of the "
+        f"[Thünen ThEO Portolan catalog]({SOURCE_COOP}). "
+        f"[Open in the data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/thuenen-theo/{rel}/collection.json)"
+        f" · [agent guide](AGENTS.md)",
+        "",
+        "## Description (from ThEO)",
+        "",
+        up["description"].rstrip(),
+        "",
+        "## What this mirror holds",
+        "",
+        _items_sentence(cid, items),
+        "",
+        "| Asset | Where | What |",
+        "|---|---|---|",
+    ]
+    for key, a in coll["assets"].items():
+        where = "Thünen (linked in place)" if a["href"].startswith("https://eodata") else "this mirror"
+        size = f", {a['file:size'] / 1e6:,.1f} MB" if "file:size" in a else ""
+        lines.append(f"| `{key}` | {where} | {a.get('title', '')}{size} |")
+    if coll.get("item_assets"):
+        lines += ["", "Each item carries these assets (ThEO's `item_assets`):", "",
+                  "| Asset | Roles | What |", "|---|---|---|"]
+        for key, a in coll["item_assets"].items():
+            lines.append(f"| `{key}` | {', '.join(a.get('roles', []))} | {a.get('title', a.get('description', ''))} |")
+    lines += ["", "## Styles and legends", "",
+              "The colours are ThEO's own `color_hint` values for classified maps. For continuous maps the "
+              "breaks were placed on the value distribution measured over the zoom-10 overview grid "
+              "(tools/renders.py)."] + _legend_md(cid, coll)
+    lines += [
+        "", "## License and citation", "",
+        "ThEO's STAC gives `license: CC-BY-4.0` for this collection "
+        "([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Attribution: "
+        "Thünen Institute, Thünen Earth Observation (ThEO). Cite:",
+        "",
+    ]
+    for l in up.get("links", []):
+        if l.get("rel") == "cite-as":
+            lines.append(f"- [{l.get('title', l['href'])}]({l['href']})")
+    for p in up.get("sci:publications", []):
+        if p.get("citation"):
+            lines.append(f"- {p['citation']}" + (f" [doi:{p['doi']}](https://doi.org/{p['doi']})" if p.get("doi") else ""))
+    lines += [
+        "", "## Provenance", "",
+        f"Harvested from ThEO's STAC API ([collection JSON]({API}/collections/{cid})) by "
+        "[tools/fetch_upstream.py](https://github.com/portolan-mirrors/thuenen-theo/blob/main/tools/fetch_upstream.py). "
+        "The item metadata is ThEO's, with three changes: `proj:epsg` becomes `proj:code` (projection v2.0.0), "
+        "each asset gets an SHA-256 `file:checksum` this mirror computed by reading the file, and ThEO's PNG "
+        "thumbnails are dropped because Thünen's server sends them without a CORS header. "
+        f"The collection's `updated` is the time this mirror last saw its upstream content change; "
+        f"`thuenen:source_updated` is the newest `updated` among ThEO's items. Source repository: "
+        "[portolan-mirrors/thuenen-theo](https://github.com/portolan-mirrors/thuenen-theo).",
+        "",
+    ]
+    (cdir / "README.md").write_text("\n".join(lines))
+
+
+def group_description(g: str, colls: list[dict]) -> str:
+    names = ", ".join(f"[{c['title']}](./{c['id']}/collection.json)" for c in colls)
+    return (f"{GROUPS[g]['title']} from Thünen Earth Observation (ThEO), Germany: {names}. "
+            "The guide in [AGENTS.md](AGENTS.md) says which collection answers which question.")
+
+
+GROUP_GUIDES = {
+    "crop-types": [
+        "- `crop-type-map-v302`: finalized annual maps from 2017, 25 classes. Use it for anything you will cite or compare across years; ThEO does not change a finalized year.",
+        "- `crop-type-map-latest`: the same finalized years plus a preliminary map of the current season, which ThEO revises in place. Its finalized years link the very same files as v302 (same href and checksum).",
+        "- `hist-crop-type-map`: 1990 to 2023 at 30 m in 14 broader classes, with a monthly clear-sky observation count (`cso`) per year as a quality layer.",
+        "- Class codes differ: v302 splits cereals (1101 winter wheat, 1102 winter barley, ...), the historical maps lump them (110 winter cereals, 120 summer cereals). Map one onto the other with the `classification:classes` tables, not by code.",
+    ],
+    "grassland": [
+        "- `grassland-use`: one item per year, seven bands: `mowing_count` and the day of year of mowing events 1 to 6.",
+        "- `grassland-age`: one map, the year of the last land-use change on grassland since 1990; 0 means grassland already before 1990.",
+        "- Both extents come from the crop type maps and include temporary grassland, so mask with the year's crop type map before area statistics (ThEO's descriptions).",
+    ],
+    "soil": [
+        "- `soil-soc-stock`, `soil-soc-content`, `soil-clay-content`: topsoil (0 to 30 cm) predictions on cropland, each with an `uncertainty` asset (95 % prediction interval).",
+        "- `soil-reflectance-composite`: the ten-band bare-soil Sentinel-2 composite (2015 to 2024) the three maps are predicted from. Reflectance is int16 scaled by 0.0001.",
+        "- All four share one 10 m EPSG:3035 grid (66,000 x 84,000 pixels, same origin), so they stack pixel for pixel.",
+    ],
+    "cropland-cover": [
+        "- `winter-cover`: one class map per winter (October to January), four classes.",
+        "- `fractional-cover`: every clear observation since 2017 as a 30 km FORCE tile of three fractions (green vegetation, residues, bare soil). Query the yearly scene index in GeoParquet, then read the COGs you need.",
+        "- Winter cover is derived from the fractional cover time series (ThEO's description).",
+    ],
+    "forest": [
+        "- `tree-species`: the dominant tree species group of German forests for 2017/2018 and 2022/2023, eleven groups, restricted to stocked forest area.",
+    ],
+}
+
+
+def write_decade_docs(cat: dict, items: list[dict], ddir: Path) -> None:
+    """README.md and AGENTS.md for one decade subcatalog of hist-crop-type-map."""
+    years = ", ".join(i["id"][-4:] for i in sorted(items, key=lambda i: i["id"]))
+    (ddir / "README.md").write_text(
+        f"# {cat['title']}\n\n{cat['description']}\n\nYears: {years}. The collection's "
+        "[README](../README.md) describes the maps, their classes and their licence.\n")
+    (ddir / "AGENTS.md").write_text(
+        f"# {cat['title']}: agent guide\n\n"
+        "This decade folder only groups the items; nothing here differs from the rest of the collection. "
+        "Query every year at once with the collection's `items.parquet`, and read the class codes, the `cso` "
+        "quality bands and the grid in the collection's [AGENTS.md](../AGENTS.md).\n")
+
+
+def write_group_docs(g: str, cat: dict, colls: list[dict], gdir: Path) -> None:
+    rows = ["| Collection | Items | Period |", "|---|---|---|"]
+    for c in colls:
+        index = gdir / c["id"] / "items.parquet"
+        if c.get("table:row_count"):
+            n = f"{c['table:row_count']:,} scenes in yearly indexes"
+        elif index.exists():
+            import pyarrow.parquet as pq
+            n = pq.ParquetFile(index).metadata.num_rows
+            if any(l["rel"] == "child" for l in c["links"]):
+                n = f"{n}, in decade subcatalogs"
+        else:
+            n = "single file"
+        t = c["extent"]["temporal"]["interval"][0]
+        rows.append(f"| [{c['title']}](./{c['id']}/README.md) | {n} | {t[0][:10]} to {t[1][:10]} |")
+    readme = [f"# {GROUPS[g]['title']}", "", cat["description"], ""] + rows + [""]
+    (gdir / "README.md").write_text("\n".join(readme))
+    agents = [f"# {GROUPS[g]['title']}: which collection to use", "",
+              "Shared reading recipes (range-read a COG, query an item index) are in the "
+              "[root agent guide](../AGENTS.md). Collection quirks are in each collection's AGENTS.md.", ""]
+    agents += GROUP_GUIDES[g] + [""]
+    (gdir / "AGENTS.md").write_text("\n".join(agents))
+
+
+def write_root_docs(root: dict, colls: dict, build: Path) -> None:
+    for name in ("README.md", "AGENTS.md"):
+        shutil.copy2(DOCS / name, build / name)
