@@ -57,7 +57,7 @@ from config import (  # noqa: E402
     API, CHECKSUMS, COLLECTIONS, DERIVED, GROUP_OF, PUBLIC_BASE, ROOT, SCENE_COLLECTION, UA, UPSTREAM,
     load_collections,
 )
-from renders import RENDER_SPECS, source_item  # noqa: E402
+from renders import RENDER_SPECS, source_item, spec_digest  # noqa: E402
 
 PY = sys.executable
 OVERLAP = timedelta(days=1)
@@ -84,6 +84,7 @@ def download(s: requests.Session, url: str, dst: Path) -> bool:
 
 
 def pull(s: requests.Session) -> None:
+    redraw: set[str] = set()
     if not download(s, f"{PUBLIC_BASE}/_sync/collections.json", UPSTREAM / "collections.json"):
         raise SystemExit("no published state at _sync/: run a full harvest (tools/fetch_upstream.py)")
     for cid in COLLECTIONS:
@@ -94,18 +95,33 @@ def pull(s: requests.Session) -> None:
             shutil.copyfileobj(src, dst)
         gz.unlink()
         # The overviews must match the harvest just pulled: keep a local file
-        # only when its bytes equal the published asset's file:checksum.
+        # only when its bytes equal the published asset's file:checksum. An
+        # overview the published collection lacks, or one painted from an
+        # older render spec (thuenen:render_digest), is redrawn instead, so
+        # a render change in tools/renders.py reaches the bucket on merge.
         coll = s.get(f"{PUBLIC_BASE}/{GROUP_OF[cid]}/{cid}/collection.json", timeout=120)
         coll.raise_for_status()
         published = coll.json()["assets"]
         for spec in RENDER_SPECS[cid]:
             name = f"overview-{spec['name']}.tif"
             dst = DERIVED / cid / name
-            want = published.get(f"overview-{spec['name']}", {}).get("file:checksum")
-            if dst.exists() and want == "1220" + sha256_file(dst):
+            asset = published.get(f"overview-{spec['name']}")
+            digest = spec_digest(spec)
+            if asset is None or asset.get("thuenen:render_digest") != digest:
+                local = dst.with_suffix(".spec")
+                if dst.exists() and local.exists() and local.read_text().strip() == digest:
+                    continue
+                redraw.add(cid)
+                continue
+            if dst.exists() and asset.get("file:checksum") == "1220" + sha256_file(dst):
                 continue
             if not download(s, f"{PUBLIC_BASE}/{GROUP_OF[cid]}/{cid}/{name}", dst):
                 raise SystemExit(f"{cid}: published {name} is missing")
+            dst.with_suffix(".spec").write_text(digest + "\n")
+    for cid in sorted(redraw):
+        print(f"{cid}: a render spec changed since the last publish; redrawing its overviews", file=sys.stderr)
+        run("tools/warp_values.py", cid)
+        run("tools/overviews.py", cid)
     print("pulled the published state", file=sys.stderr)
 
 

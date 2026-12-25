@@ -170,6 +170,14 @@ def test_grid_reuse() -> None:
         check(not warp_values.is_current(out, newer), "a grid was reused for a newer item")
 
 
+def test_spec_digest() -> None:
+    spec = renders.RENDER_SPECS["soil-soc-stock"][0]
+    d = renders.spec_digest(spec)
+    check(d == renders.spec_digest(dict(spec)), "the render digest is not stable")
+    for change in ({"breaks": spec["breaks"][:-1]}, {"ramp": "purples"}, {"band": 2}, {"resampling": "mode"}):
+        check(renders.spec_digest({**spec, **change}) != d, f"the render digest ignores {list(change)}")
+
+
 def test_thumb_period() -> None:
     def it(iid, href="a_v302_COG.tif"):
         return {"id": iid, "assets": {"data": {"href": href}}}
@@ -186,7 +194,7 @@ def test_thumb_period() -> None:
 
 
 def main() -> int:
-    for t in (test_grid_reuse, test_thumb_period, test_sha256_of, test_merge, test_render_agreement, test_stages, test_overview_source,
+    for t in (test_spec_digest, test_grid_reuse, test_thumb_period, test_sha256_of, test_merge, test_render_agreement, test_stages, test_overview_source,
               test_check_ahead):
         t()
     for e in errors:

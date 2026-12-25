@@ -20,7 +20,7 @@ import rasterio
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import COLLECTIONS, DERIVED, SCENE_COLLECTION, load_collections  # noqa: E402
-from renders import RENDER_SPECS, paint, source_item  # noqa: E402
+from renders import RENDER_SPECS, paint, source_item, spec_digest  # noqa: E402
 
 
 def values_path(cid: str, asset: str, band: int) -> Path:
@@ -56,6 +56,7 @@ def build(cid: str, spec: dict, item: dict) -> Path:
         str(raw), str(out),
     ], check=True)
     raw.unlink()
+    out.with_suffix(".spec").write_text(spec_digest(spec) + "\n")
     with rasterio.open(out) as ds:
         alpha = ds.read(4, out_shape=(ds.height // 8, ds.width // 8))
     print(f"{cid}/{spec['name']}: {out.stat().st_size / 1e6:.1f} MB, "

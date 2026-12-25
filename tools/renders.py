@@ -26,6 +26,8 @@ cap). Values outside it draw transparent.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -52,6 +54,20 @@ RAMPS = {
     "mowing": ["c7e9b4", "7fcdbb", "41b6c4", "1d91c0", "225ea8", "253494", "081d58"],
     "greens": ["f7fcf5", "e5f5e0", "c7e9c0", "a1d99b", "74c476", "41ab5d", "238b45", "005a32"],
 }
+
+
+def resampling_of(spec: dict) -> str:
+    """How an overview's value grid is resampled from the upstream COG."""
+    return spec.get("resampling") or ("mode" if spec["kind"] in ("classes", "discrete") else "average")
+
+
+def spec_digest(spec: dict) -> str:
+    """SHA-256 of a render spec as drawn (breaks, ramp, band, resampling,
+    labels). Published on each overview asset so a pull can tell an
+    overview painted from an older spec."""
+    blob = json.dumps({**spec, "ramp_stops": RAMPS.get(spec.get("ramp", ""), [])},
+                      sort_keys=True, default=list)
+    return hashlib.sha256(blob.encode()).hexdigest()
 
 
 def sample(ramp: str, n: int) -> list[list[int]]:
@@ -96,11 +112,13 @@ RENDER_SPECS: dict[str, list[dict]] = {
                     for n, c in zip(range(0, 8), [[200, 200, 200]] + sample("mowing", 7))],
     }, {
         # Band 2 holds the day of year of the first mowing event, 0 where
-        # no event was detected (measured in 2025: dates from day 102, 5 %
-        # before day 128, median 182, 95 % before day 262). Breaks at month
-        # starts and mid-months, as days of a non-leap year. Mode
-        # resampling: an average of dates, or of a date and 0, is no date.
-        "name": "first-mowing", "title": "Date of the first mowing event", "asset": "data",
+        # no event was detected. Breaks at month starts and mid-months, as
+        # days of a non-leap year; the measured distribution behind them is
+        # in docs/decisions.md. Mode resampling: an average of dates, or of
+        # a date and 0, is no date.
+        "name": "first-mowing",
+        "title": "Date of the first mowing event (dates for a non-leap year; one day earlier in leap years)",
+        "asset": "data",
         "kind": "intervals", "band": 2, "ramp": "plasma", "unit": "day of year", "resampling": "mode",
         "breaks": [1, 121, 135, 152, 166, 182, 213, 244],
         "labels": ["no mowing event (0)", "before 1 May (1 to 120)", "1 to 14 May (121 to 134)",

@@ -133,7 +133,13 @@ collections gain a year about once a year. `.github/workflows/sync.yml`
 runs daily at 21:17 UTC, with no person or agent in the loop:
 
 1. **Pull.** `tools/sync.py` downloads `_sync/` and the published overview
-   COGs over public HTTPS.
+   COGs over public HTTPS. Each published overview asset carries
+   `thuenen:render_digest`, a hash of the render spec it was painted from;
+   an overview whose spec in `tools/renders.py` has changed, or that the
+   bucket lacks, is redrawn from ThEO's COGs instead of downloaded. The
+   same pull runs in `ci.yml` and `publish.yml`, so a style change reaches
+   the bucket on merge. Thumbnails are committed: redraw and commit them
+   with `tools/thumbnails.py` in the same pull request.
 2. **Probe.** One request lists ThEO's collections; one search per
    collection (`sortby=-properties.updated&limit=1`) returns its most
    recently updated item. A collection is due when its JSON changed or that

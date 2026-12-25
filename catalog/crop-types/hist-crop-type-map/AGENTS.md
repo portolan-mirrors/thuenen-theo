@@ -32,4 +32,4 @@ ORDER BY id LIMIT 3;
 ```
 
 ThEO reports 85 to 93 % overall accuracy for 2010 to 2022. Its training samples are
-farmers' crop declarations of 2006 to 2022, applied to every year 1990 to 2023.
+farmers' crop declarations of 2006 to 2022, applied to every mapped year since 1990.

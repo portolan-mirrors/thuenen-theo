@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import CHECKSUMS, COLLECTIONS, DERIVED, SCENE_COLLECTION  # noqa: E402
-from renders import RENDER_SPECS, source_item  # noqa: E402
+from renders import RENDER_SPECS, resampling_of, source_item  # noqa: E402
 
 Z10 = 156543.03392804097 / 2 ** 10  # metres per pixel at zoom 10
 # The frame, -te below: Germany's bbox from ThEO's collections in EPSG:3857
@@ -81,8 +81,7 @@ def main() -> int:
                 if is_current(out, ident):
                     continue
                 nodata = asset["bands"][b - 1]["nodata"]
-                resampling = spec.get("resampling") or (
-                    "mode" if spec["kind"] in ("classes", "discrete") else "average")
+                resampling = resampling_of(spec)
                 print(f"{cid}: {spec['asset']} band {b} ({resampling})", file=sys.stderr)
                 warp(asset["href"], out, b, resampling, nodata)
                 out.with_suffix(".source.json").write_text(json.dumps(ident, sort_keys=True) + "\n")

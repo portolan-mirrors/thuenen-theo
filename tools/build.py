@@ -38,7 +38,7 @@ from config import (  # noqa: E402
     API, BROWSER, BUILD, CHECKSUMS, COLLECTIONS, DERIVED, DOCS, GROUP_OF, GROUPS,
     PUBLIC_BASE, S3_BASE, SCENE_COLLECTION, SINGLE_FILE, TOOLS, UPSTREAM, load_collections, load_items,
 )
-from renders import RENDER_SPECS, legend, source_item, stac_render  # noqa: E402
+from renders import RENDER_SPECS, legend, resampling_of, source_item, spec_digest, stac_render  # noqa: E402
 
 STATE = TOOLS / "state.json"
 DECADE_GROUPED = {"hist-crop-type-map"}
@@ -228,9 +228,10 @@ def overview_assets(cid: str, cdir: Path, rel_base: str, item: dict, visual: boo
             "description": (f"{spec['title']}, drawn from `{item['id']}` as 8-bit RGBA in Web Mercator at zoom 10 "
                             "(152.87 m at the equator, about 94 m over Germany), read from the upstream COG's "
                             "internal overviews and resampled by "
-                            + ("average" if spec["kind"] in ("intervals", "rgb") else "mode")
+                            + resampling_of(spec)
                             + ". Its pixels are colours, not values: use the data assets for analysis."),
             "proj:code": "EPSG:3857",
+            "thuenen:render_digest": spec_digest(spec),
             **overview_time(item),
             "bands": [{"name": n, "data_type": "uint8"} for n in ("red", "green", "blue", "alpha")],
             **file_fields(dst),

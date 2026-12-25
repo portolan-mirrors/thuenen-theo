@@ -139,7 +139,7 @@ def _legend_md(cid: str, coll: dict) -> list[str]:
     return out
 
 
-def _glance_md(cid: str, coll: dict, items: list) -> list[str]:
+def _glance_md(cid: str, up: dict, coll: dict, items: list) -> list[str]:
     """At-a-glance facts, every one read from the built collection JSON."""
     t0, t1 = coll["extent"]["temporal"]["interval"][0]
     summ = coll.get("summaries", {})
@@ -155,15 +155,19 @@ def _glance_md(cid: str, coll: dict, items: list) -> list[str]:
     if summ.get("platform"):
         rows.append(("Platforms", ", ".join(summ["platform"])))
     lines = ["## At a glance", "", "| | |", "|---|---|"] + [f"| {k} | {v} |" for k, v in rows]
-    groups = coll.get("item_assets") or {k: a for k, a in coll["assets"].items() if "data" in a.get("roles", [])}
+    if cid == SCENE_COLLECTION:
+        # The year items hold only the index; the bands are the scene COG's.
+        groups = {"data": up["item_assets"]["data"]}
+    else:
+        groups = coll.get("item_assets") or {k: a for k, a in coll["assets"].items()
+                                             if "data" in a.get("roles", [])}
     bands = [(k, b) for k, a in groups.items() for b in a.get("bands", [])]
     if bands:
         lines += ["", "| Asset | Band | Meaning | Type | Unit | Nodata |", "|---|---|---|---|---|---|"]
         for k, b in bands:
             lines.append(f"| `{k}` | `{b.get('name', '')}` | {b.get('description', '')} | {b.get('data_type', '')} "
                          f"| {b.get('unit', '')} | {b.get('nodata', '')} |")
-    lines += ["", "Queries and a range read that opens one map from this collection are in the "
-              "[agent guide](AGENTS.md)."]
+    lines += ["", "Reading recipes and quirks are in the [agent guide](AGENTS.md)."]
     return lines
 
 
@@ -185,7 +189,7 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
         "",
         up["description"].rstrip(),
         "",
-        *_glance_md(cid, coll, items),
+        *_glance_md(cid, up, coll, items),
         "",
         "## What this mirror holds",
         "",

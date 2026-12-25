@@ -91,6 +91,8 @@ def main() -> int:
     check(len(prelim) <= 1 and (not prelim or prelim[0] == latest[-1]["id"]),
           f"only the newest latest year may be preliminary, found {prelim}")
     check(set(by_year) <= {i["id"][-4:] for i in latest}, "latest lacks a finalized v302 year")
+    check(contiguous([i["id"][-4:] for i in latest], "2017", 10),
+          f"latest years {[i['id'][-4:] for i in latest]}: a year is missing")
     check(contiguous([i["id"][-4:] for i in v302], "2017", 9), f"v302 years {[i['id'][-4:] for i in v302]}")
 
     # Classes.
