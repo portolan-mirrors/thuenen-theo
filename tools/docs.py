@@ -208,7 +208,9 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
         lines += ["", f"Each item carries these assets ({source}):", "",
                   "| Asset | Roles | What |", "|---|---|---|"]
         for key, a in coll["item_assets"].items():
-            lines.append(f"| `{key}` | {', '.join(a.get('roles', []))} | {a.get('title', a.get('description', ''))} |")
+            what = (a.get("title") or a.get("description")
+                    or "; ".join(b["description"] for b in a.get("bands", []) if b.get("description")))
+            lines.append(f"| `{key}` | {', '.join(a.get('roles', []))} | {what} |")
     lines += ["", "## Styles and legends", "",
               "How the colours and breaks were chosen: [catalog README](../../README.md)."] + _legend_md(cid, coll)
     lines += [
