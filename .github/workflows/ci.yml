@@ -45,10 +45,15 @@ jobs:
         run: |
           skip=false
           if [ "$EVENT" = "push" ]; then
-            if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              changed=$(git diff --name-only "$BEFORE" HEAD)
-            else
+            # A new branch (all-zero BEFORE) is all files, as GitHub
+            # evaluates publish.yml's paths. An unknown range (force push)
+            # keeps skip=false: a duplicate run beats an ungated push.
+            changed=""
+            if [ -z "${BEFORE//0/}" ]; then
               changed=$(git ls-files)
+            elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+                || git fetch -q --no-tags origin "$BEFORE" 2>/dev/null; then
+              changed=$(git diff --name-only "$BEFORE" HEAD)
             fi
             if printf '%s\n' "$changed" | grep -qE '^(catalog/|tools/|catalog\.publish\.yaml$)'; then
               skip=true
