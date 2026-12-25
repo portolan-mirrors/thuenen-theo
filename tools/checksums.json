@@ -1,0 +1,638 @@
+{
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2017_rst_v302_COG.tif": {
+  "size": 645804130,
+  "etag": "\"6a7d7494-267e3062\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "3915eadfe55814a902ad09e5f2e5bf85c6b75831fa07d4cee5bb86427bb1f588"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2018_rst_v302_COG.tif": {
+  "size": 644738023,
+  "etag": "\"6a7d7494-266debe7\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "c817cae5ce0ad7618537a995d3ad3ebe286fac52cfe089207a8167c5eb52cb5d"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2019_rst_v302_COG.tif": {
+  "size": 642263231,
+  "etag": "\"6a7d7494-264828bf\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "3ae11b3ac162cea105aa42fc97425d7ce2a86998545e9f5e04cd3517206b64df"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2020_rst_v302_COG.tif": {
+  "size": 643860638,
+  "etag": "\"6a7d7494-2660889e\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "8872036a74282afccce2f6d5e9a9cdac4b0dc49dffce907bbb5207a315485ebd"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2021_rst_v302_COG.tif": {
+  "size": 646308137,
+  "etag": "\"6a7d7494-2685e129\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "e83d422d0278306fba5c101dd35db4177f3d762baaf17369d7d317f686e7062a"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2022_rst_v302_COG.tif": {
+  "size": 650488666,
+  "etag": "\"6a7d7494-26c5ab5a\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "fc7e7e945d6412a409507065fd3638647ca778a67707fcaf1be10cf3554ccbe7"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2023_rst_v302_COG.tif": {
+  "size": 647157126,
+  "etag": "\"6a7d7494-2692d586\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "a6d6310a3cd8347fcbc52a19784dc90a98578716e5e8f1d1f508cf84bea283d9"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2024_rst_v302_COG.tif": {
+  "size": 651801021,
+  "etag": "\"6a7d7493-26d9b1bd\"",
+  "last_modified": "Thu, 13 Aug 2026 07:38:59 GMT",
+  "sha256": "224c9785f5f23e615f160fe0b7b5bdbed400285e7750f14b1a9d500237a3ff1a"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2025_rst_v302_COG.tif": {
+  "size": 749915505,
+  "etag": "\"6a7d7494-2cb2cd71\"",
+  "last_modified": "Thu, 13 Aug 2026 07:39:00 GMT",
+  "sha256": "54ce8d7eb023c4a6de4f19a0863e31b437c17ff6821c5bcd1f1b43d1b9c669e0"
+ },
+ "https://eodata.thuenen.de/cog/crop_type_map_v302/CTM_GER_2026_rst_v302_2026_09_COG.tif": {
+  "size": 759898440,
+  "etag": "\"6abcb2ed-2d4b2148\"",
+  "last_modified": "Wed, 30 Sep 2026 06:57:49 GMT",
+  "sha256": "8a4c3e29f89947a9df7f952939178519cd0b9d9beffd1790b88ed80d1f1b19d4"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2017_SUM_DOY_v2_COG.tif": {
+  "size": 2419590976,
+  "etag": "\"6b19082b-90380740\"",
+  "last_modified": "Wed, 09 Dec 2026 07:50:03 GMT",
+  "sha256": "58371a72cda29d2999ead1379cec62d65c6accbc4af8e0015c722ea978df5900"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2018_SUM_DOY_v2_COG.tif": {
+  "size": 2452558908,
+  "etag": "\"6b190952-922f143c\"",
+  "last_modified": "Wed, 09 Dec 2026 07:54:58 GMT",
+  "sha256": "2be25de089bc34258474415dc1a6c150a3d8a7eebe9a0f52ad7fde5cdd522417"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2019_SUM_DOY_v2_COG.tif": {
+  "size": 2563193448,
+  "etag": "\"6b190a2a-98c73a68\"",
+  "last_modified": "Wed, 09 Dec 2026 07:58:34 GMT",
+  "sha256": "8e146059f10928341d9655e4ad844a6894e5d4ff9a4e7a53ee063977aba8ea26"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2020_SUM_DOY_v2_COG.tif": {
+  "size": 2771815188,
+  "etag": "\"6b190b07-a5368b14\"",
+  "last_modified": "Wed, 09 Dec 2026 08:02:15 GMT",
+  "sha256": "5dceb10baacc57ad810aabd9da18b533d53d7b79b260eb7ffb28be94b2b2b7f1"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2021_SUM_DOY_v2_COG.tif": {
+  "size": 2550017258,
+  "etag": "\"6b190be4-97fe2cea\"",
+  "last_modified": "Wed, 09 Dec 2026 08:05:56 GMT",
+  "sha256": "fc10313637bd04f727d824522fd22c437e4c7e28625de5242ac11d6791c133e7"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2022_SUM_DOY_v2_COG.tif": {
+  "size": 2686005346,
+  "etag": "\"6b190cc1-a0193062\"",
+  "last_modified": "Wed, 09 Dec 2026 08:09:37 GMT",
+  "sha256": "3336ceac695da8f2310fe83fb42adec6e5f5eab442afbe2ae55dbe80871cf65e"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2023_SUM_DOY_v2_COG.tif": {
+  "size": 3070800877,
+  "etag": "\"6b190da5-b708b3ed\"",
+  "last_modified": "Wed, 09 Dec 2026 08:13:25 GMT",
+  "sha256": "d425a7e68f678cdbe71d652de3997644e8365b06b358dee897ffc3bcec0d5cc4"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2024_SUM_DOY_v2_COG.tif": {
+  "size": 3163118258,
+  "etag": "\"6b190e8e-bc895ab2\"",
+  "last_modified": "Wed, 09 Dec 2026 08:17:18 GMT",
+  "sha256": "420d00605a94d77cb5029ccc81a9a14786ea7f7f1e4cc2f7f8cd167c552bda25"
+ },
+ "https://eodata.thuenen.de/cog/grassland-use/GLU_GER_2025_SUM_DOY_v2_COG.tif": {
+  "size": 2690865571,
+  "etag": "\"6b190f70-a06359a3\"",
+  "last_modified": "Wed, 09 Dec 2026 08:21:04 GMT",
+  "sha256": "7ff92da776a84d3a9e5cb1b7a85a9260f53786b3f36ddea7489931c676ccfe83"
+ },
+ "https://eodata.thuenen.de/cog/grassland_age/grassland_age.tif": {
+  "size": 93055335,
+  "etag": "\"6ace401b-58be967\"",
+  "last_modified": "Tue, 13 Oct 2026 14:28:43 GMT",
+  "sha256": "06474173519d7c7eba306f557bbfebbd0e960287f120b592d62684df0d950243"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1990_rst_v101_COG.tif": {
+  "size": 228422837,
+  "etag": "\"6a354488-d9d74b5\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:48 GMT",
+  "sha256": "f8edb91442df57be3e3a84c50090a3d4943ef6646579b79892066b19dc26573f"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1991_rst_v101_COG.tif": {
+  "size": 219115698,
+  "etag": "\"6a35448c-d0f70b2\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:52 GMT",
+  "sha256": "898377fd3a73a62ce0ed46e2a185fe1e63d25a7e174180af0f4831f7add8acd5"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1992_rst_v101_COG.tif": {
+  "size": 215607772,
+  "etag": "\"6a354484-cd9e9dc\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:44 GMT",
+  "sha256": "1ead5a2527f43f850cc9a8666116bdaf9b9eab45e709ddbc2bf7ed25bdaf0614"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1993_rst_v101_COG.tif": {
+  "size": 187402431,
+  "etag": "\"6a35448a-b2b88bf\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:50 GMT",
+  "sha256": "71730e48388c393c7eb00409db09dcc5d4ffc15a3ab9fea1dd7269310d721602"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1994_rst_v101_COG.tif": {
+  "size": 178226136,
+  "etag": "\"6a354486-a9f83d8\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:46 GMT",
+  "sha256": "f80d25e9383619312e948b8952514042a9a44a6ca3c2adf9b7127bbc17de966e"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1995_rst_v101_COG.tif": {
+  "size": 188408139,
+  "etag": "\"6a35448c-b3ae14b\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:52 GMT",
+  "sha256": "b36485563678cbd1b16cad95955d8407cde92f90592121393a12671ceb62c4c9"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1996_rst_v101_COG.tif": {
+  "size": 185085812,
+  "etag": "\"6a35448a-b082f74\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:50 GMT",
+  "sha256": "f44dbf6e59600fed9d78187e6d2e2578894ffcc00d56b26dab0cde300e4a3087"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1997_rst_v101_COG.tif": {
+  "size": 193573101,
+  "etag": "\"6a35448e-b89b0ed\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:54 GMT",
+  "sha256": "f160b2d7360c05efb8b224f27e34ab8dfc928786f0b96329d2f4d79e6f08bd36"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1998_rst_v101_COG.tif": {
+  "size": 198625313,
+  "etag": "\"6a354486-bd6c821\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:46 GMT",
+  "sha256": "39f1ae61d3364a8d9ce47a495bda02ec516c5ce48835fce5d597b9b41dc599c9"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_1999_rst_v101_COG.tif": {
+  "size": 265812175,
+  "etag": "\"6a35448c-fd7f8cf\"",
+  "last_modified": "Fri, 19 Jun 2026 13:30:52 GMT",
+  "sha256": "4d5add16d45493fdbec7a431c2e17ac206747b61d185d07158626d5e8bcf4f17"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2000_rst_v101_COG.tif": {
+  "size": 259341529,
+  "etag": "\"6a354800-f753cd9\"",
+  "last_modified": "Fri, 19 Jun 2026 13:45:36 GMT",
+  "sha256": "e0268f6e4a748ee816bd6a0d7b189e10d95e378a9719dd0cbbb92a7678c967a1"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2001_rst_v101_COG.tif": {
+  "size": 283902420,
+  "etag": "\"6a35480c-10ec01d4\"",
+  "last_modified": "Fri, 19 Jun 2026 13:45:48 GMT",
+  "sha256": "8f737df99502e418924fd76cad3aca012c48428c425540ae63467ad3665eb3c9"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2002_rst_v101_COG.tif": {
+  "size": 264464479,
+  "etag": "\"6a354812-fc3685f\"",
+  "last_modified": "Fri, 19 Jun 2026 13:45:54 GMT",
+  "sha256": "b40f8cae56ad8bbbf1972da47fe2f10feb71948064f6a631de068c0c7d508a9a"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2003_rst_v101_COG.tif": {
+  "size": 251439332,
+  "etag": "\"6a354836-efca8e4\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:30 GMT",
+  "sha256": "85f7caa8d053bd087522629b6e9ce1b52ec45de1cc72e597c81301be483c2993"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2004_rst_v101_COG.tif": {
+  "size": 317578229,
+  "etag": "\"6a354838-12eddbf5\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:32 GMT",
+  "sha256": "2f796839be4fbba80cc168119f7bd627c6ecf4da6250789fb64eab432ea2a3a1"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2005_rst_v101_COG.tif": {
+  "size": 319507375,
+  "etag": "\"6a35484a-130b4baf\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:50 GMT",
+  "sha256": "dc2422bebc5b829b8d5d3d676262f7501ac6c0eb914c329886c66f2c82c073ab"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2006_rst_v101_COG.tif": {
+  "size": 298914410,
+  "etag": "\"6a35484a-11d1126a\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:50 GMT",
+  "sha256": "d7d4ce12099ccdf16463908cc0224a6b6d88970ad7af897f3e794af6efb710ea"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2007_rst_v101_COG.tif": {
+  "size": 260785107,
+  "etag": "\"6a35484c-f8b43d3\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:52 GMT",
+  "sha256": "52a0ce495032c687c5aa54e428dc1a213985e53c77fd03dcb51baf3ce6c37f8a"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2008_rst_v101_COG.tif": {
+  "size": 273452477,
+  "etag": "\"6a35484c-104c8dbd\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:52 GMT",
+  "sha256": "6370a00badefa660e5d31ba88ed6f78a3d84a4a7fb478833340b73f7b5308651"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2009_rst_v101_COG.tif": {
+  "size": 310639157,
+  "etag": "\"6a35484c-1283fa35\"",
+  "last_modified": "Fri, 19 Jun 2026 13:46:52 GMT",
+  "sha256": "a57b32c10f25580fc517f70617dfca8e11ba81ad5ba458738fb3d5524ec114d0"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2010_rst_v101_COG.tif": {
+  "size": 272119541,
+  "etag": "\"6a354b3a-103836f5\"",
+  "last_modified": "Fri, 19 Jun 2026 13:59:22 GMT",
+  "sha256": "86a2f6889bf68a74ae758e0615b12f024a89682529999c60a923208fc988c6f1"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2011_rst_v101_COG.tif": {
+  "size": 326654128,
+  "etag": "\"6a354b46-137858b0\"",
+  "last_modified": "Fri, 19 Jun 2026 13:59:34 GMT",
+  "sha256": "76bd187c850b3e5de7b6b0b96d8538be05c5508fdaa6318a3c7e16449f0bde03"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2012_rst_v101_COG.tif": {
+  "size": 250896285,
+  "etag": "\"6a354b5e-ef45f9d\"",
+  "last_modified": "Fri, 19 Jun 2026 13:59:58 GMT",
+  "sha256": "4df678702ef38d62997a98069ac19ba63b66b2e5b09b4658cfaddaff45f3c9bb"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2013_rst_v101_COG.tif": {
+  "size": 316396646,
+  "etag": "\"6a354b9e-12dbd466\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:02 GMT",
+  "sha256": "effdd5049ac4d67058dbc18a3fd19666107675139bb219024edee1faf2585063"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2014_rst_v101_COG.tif": {
+  "size": 367068581,
+  "etag": "\"6a354b9c-15e105a5\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:00 GMT",
+  "sha256": "78b7b76dccd84123e2425d962b3a967e28aef049367cc360dc1fec5f475ddefe"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2015_rst_v101_COG.tif": {
+  "size": 401275003,
+  "etag": "\"6a354bb6-17eaf87b\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:26 GMT",
+  "sha256": "3b57bb8a0247e1f308500c32491c208be4f60299e359680107614c9c3e8c7a9a"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2016_rst_v101_COG.tif": {
+  "size": 495771086,
+  "etag": "\"6a354bc8-1d8cddce\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:44 GMT",
+  "sha256": "64157d3acc71bc87c1654ffa886484f6c39942f89c6275ba758e8dc34a31c206"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2017_rst_v101_COG.tif": {
+  "size": 476870705,
+  "etag": "\"6a354bc4-1c6c7831\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:40 GMT",
+  "sha256": "d2f783365672f5dd545aaa4e754f09a4583e009cc33c3d2696643ef276e8f505"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2018_rst_v101_COG.tif": {
+  "size": 589787895,
+  "etag": "\"6a354bd0-232772f7\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:52 GMT",
+  "sha256": "aaa68da3553cc0b813d1f532078fd1a9e4234537edf9b70b049e84b5d04e4820"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2019_rst_v101_COG.tif": {
+  "size": 552275440,
+  "etag": "\"6a354bd0-20eb0df0\"",
+  "last_modified": "Fri, 19 Jun 2026 14:01:52 GMT",
+  "sha256": "11e6b327c6bcbe51ac265e84aed72d2670532e846300d150aa87567da7655b45"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2020_rst_v101_COG.tif": {
+  "size": 560557014,
+  "etag": "\"6a354e20-21696bd6\"",
+  "last_modified": "Fri, 19 Jun 2026 14:11:44 GMT",
+  "sha256": "492c380f24461d8ed31123449afc5263b24bad4d86db5b4417e263bb733cef29"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2021_rst_v101_COG.tif": {
+  "size": 525661017,
+  "etag": "\"6a354e2c-1f54f359\"",
+  "last_modified": "Fri, 19 Jun 2026 14:11:56 GMT",
+  "sha256": "6ea907e857967217f96362d8bb8bf9fd0dbbd0f2e7b174be016a8d788a238b92"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2022_rst_v101_COG.tif": {
+  "size": 620606240,
+  "etag": "\"6a354e30-24fdb320\"",
+  "last_modified": "Fri, 19 Jun 2026 14:12:00 GMT",
+  "sha256": "19bc55c57c1a5e32754bfed236afee7c125cf9ae4fc3b65077deaa91723dd34e"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/CSOS_GER_2023_rst_v101_COG.tif": {
+  "size": 535241207,
+  "etag": "\"6a354e40-1fe721f7\"",
+  "last_modified": "Fri, 19 Jun 2026 14:12:16 GMT",
+  "sha256": "33f881c30194dc3e35611ad73d73e549d7e62a04838b40c804227e2c9773e578"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1990_rst_v101_COG.tif": {
+  "size": 111356532,
+  "etag": "\"69332492-6a32a74\"",
+  "last_modified": "Fri, 05 Dec 2025 18:29:38 GMT",
+  "sha256": "48b4b939a49d3654362b593dfc2de0681af828fe2f872cef62ab8cc0856a5ca6"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1991_rst_v101_COG.tif": {
+  "size": 116608575,
+  "etag": "\"693324de-6f34e3f\"",
+  "last_modified": "Fri, 05 Dec 2025 18:30:54 GMT",
+  "sha256": "082297833d875cc103049aed9a01d68597223ef622864a492aaf5e8f81ba1df8"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1992_rst_v101_COG.tif": {
+  "size": 124318591,
+  "etag": "\"69332504-768f37f\"",
+  "last_modified": "Fri, 05 Dec 2025 18:31:32 GMT",
+  "sha256": "951db2878e8483750de4134a01360e188d0da8e928459a4a29a324d8b55511ad"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1993_rst_v101_COG.tif": {
+  "size": 122729347,
+  "etag": "\"69332520-750b383\"",
+  "last_modified": "Fri, 05 Dec 2025 18:32:00 GMT",
+  "sha256": "002eaa251283bbb32071dab08e7e96c0e8f817b7ba5ab92f3b60424342ba7e98"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1994_rst_v101_COG.tif": {
+  "size": 120169607,
+  "etag": "\"6933253a-729a487\"",
+  "last_modified": "Fri, 05 Dec 2025 18:32:26 GMT",
+  "sha256": "74c9fcc54daf219bcd0bb7ddbb3ba142b45c13fd2d28b8c28d53042afe5d01dd"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1995_rst_v101_COG.tif": {
+  "size": 111549060,
+  "etag": "\"69332554-6a61a84\"",
+  "last_modified": "Fri, 05 Dec 2025 18:32:52 GMT",
+  "sha256": "a396e7a10471f3047c385a1adb0354ac51a49e6bcb9dce23b125888b7ae98d4c"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1996_rst_v101_COG.tif": {
+  "size": 121247353,
+  "etag": "\"69332570-73a1679\"",
+  "last_modified": "Fri, 05 Dec 2025 18:33:20 GMT",
+  "sha256": "e7f98023786e9962ba25553554fa36c4fbdfd07296e350a4a26ba929f71d9f72"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1997_rst_v101_COG.tif": {
+  "size": 109388853,
+  "etag": "\"6933258c-6852435\"",
+  "last_modified": "Fri, 05 Dec 2025 18:33:48 GMT",
+  "sha256": "44b066c3687bd17c1c0adaa76b2d30ba740ef28c41f540db58fc6526c6963909"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1998_rst_v101_COG.tif": {
+  "size": 108049246,
+  "etag": "\"693325a6-670b35e\"",
+  "last_modified": "Fri, 05 Dec 2025 18:34:14 GMT",
+  "sha256": "3f5dddd98b5dcff8dbd527b14aad01a7cd6fea0efc666fb73ecaec34717070dd"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_1999_rst_v101_COG.tif": {
+  "size": 108737569,
+  "etag": "\"693325c0-67b3421\"",
+  "last_modified": "Fri, 05 Dec 2025 18:34:40 GMT",
+  "sha256": "e68be28267f720f876b4b66ec5f1772590875c2fe91698af7e7912c187a1cd58"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2000_rst_v101_COG.tif": {
+  "size": 103192543,
+  "etag": "\"693325fa-62697df\"",
+  "last_modified": "Fri, 05 Dec 2025 18:35:38 GMT",
+  "sha256": "b94d469ce52aa154cd1340f7d35f1a19f7bf92e26bd800724342f96005fa8baa"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2001_rst_v101_COG.tif": {
+  "size": 103096693,
+  "etag": "\"6933262e-6252175\"",
+  "last_modified": "Fri, 05 Dec 2025 18:36:30 GMT",
+  "sha256": "856c68b6c8d94bdefb3bd0311afef98d02eb2f75dc776c80e9c7f68801c92878"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2002_rst_v101_COG.tif": {
+  "size": 107075925,
+  "etag": "\"69332648-661d955\"",
+  "last_modified": "Fri, 05 Dec 2025 18:36:56 GMT",
+  "sha256": "1471bb40d8c05aa22bdaceb465f322cf73a011ef4d5fcc87efe968bc287b6e02"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2003_rst_v101_COG.tif": {
+  "size": 116460388,
+  "etag": "\"69332662-6f10b64\"",
+  "last_modified": "Fri, 05 Dec 2025 18:37:22 GMT",
+  "sha256": "e41fb2b32285ad7c9fd0e2ef025eb702662ee08b22d0950934a9d8f5f4e23131"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2004_rst_v101_COG.tif": {
+  "size": 104674604,
+  "etag": "\"6933267c-63d352c\"",
+  "last_modified": "Fri, 05 Dec 2025 18:37:48 GMT",
+  "sha256": "d19f597ccafd920e5360b7c6720525d3f0c23b1fb12ec832cd3a8036e72ff8c7"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2005_rst_v101_COG.tif": {
+  "size": 104863080,
+  "etag": "\"69332698-6401568\"",
+  "last_modified": "Fri, 05 Dec 2025 18:38:16 GMT",
+  "sha256": "1e0b412a1ab13d16325a3e7f42fcfa36b5d9f5cc4b777eddb094ff1bdaef50ef"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2006_rst_v101_COG.tif": {
+  "size": 101112928,
+  "etag": "\"693326b4-606dc60\"",
+  "last_modified": "Fri, 05 Dec 2025 18:38:44 GMT",
+  "sha256": "81883acc7f065c88465f88073583000a221f909daf73cd9f4c38ed6806a8dfa3"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2007_rst_v101_COG.tif": {
+  "size": 100937914,
+  "etag": "\"693326e0-60430ba\"",
+  "last_modified": "Fri, 05 Dec 2025 18:39:28 GMT",
+  "sha256": "0f453303eb4c65ecf9fd48fc4e909393a679e392fd31fc81623393895508c33e"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2008_rst_v101_COG.tif": {
+  "size": 102363305,
+  "etag": "\"6933270c-619f0a9\"",
+  "last_modified": "Fri, 05 Dec 2025 18:40:12 GMT",
+  "sha256": "0e047298c8b58bc7e0daf258cb469c1dc63f701f3369be086c9960555c906a19"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2009_rst_v101_COG.tif": {
+  "size": 99106558,
+  "etag": "\"69332736-5e83efe\"",
+  "last_modified": "Fri, 05 Dec 2025 18:40:54 GMT",
+  "sha256": "b748c84a81ec777b1cdd1725542fa800a18600714329aae0160c555d76071cf9"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2010_rst_v101_COG.tif": {
+  "size": 103631823,
+  "etag": "\"693327c0-62d4bcf\"",
+  "last_modified": "Fri, 05 Dec 2025 18:43:12 GMT",
+  "sha256": "94d0b110590a6f0889110d6d468f04d3d2930fe169197bc8ac76d150141da15a"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2011_rst_v101_COG.tif": {
+  "size": 104789196,
+  "etag": "\"69332804-63ef4cc\"",
+  "last_modified": "Fri, 05 Dec 2025 18:44:20 GMT",
+  "sha256": "54cc7f255aaf24f7c12e88f9329d0c79158e1cd872bf0c5bbff06bdac871e92f"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2012_rst_v101_COG.tif": {
+  "size": 110314864,
+  "etag": "\"69332830-6934570\"",
+  "last_modified": "Fri, 05 Dec 2025 18:45:04 GMT",
+  "sha256": "aa527c78b59c900b11ee537bba1035cfc67882ce09255a661f67bea4fea577c4"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2013_rst_v101_COG.tif": {
+  "size": 106329347,
+  "etag": "\"6933285c-6567503\"",
+  "last_modified": "Fri, 05 Dec 2025 18:45:48 GMT",
+  "sha256": "99dd5eceeeb9104ba1805eb35e2218dcc3b9e128b7656916b53014c67fb8dd91"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2014_rst_v101_COG.tif": {
+  "size": 103086174,
+  "etag": "\"6933288a-624f85e\"",
+  "last_modified": "Fri, 05 Dec 2025 18:46:34 GMT",
+  "sha256": "46b3022de02a7ef5aa842522af4d6a3f5a5302a62c8e43fee33fe552984e6ec7"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2015_rst_v101_COG.tif": {
+  "size": 107678420,
+  "etag": "\"693328b8-66b0ad4\"",
+  "last_modified": "Fri, 05 Dec 2025 18:47:20 GMT",
+  "sha256": "922a10b4d19350aaf490d8eb12098f0dd071f14c10b4b112432e66713e824119"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2016_rst_v101_COG.tif": {
+  "size": 105243821,
+  "etag": "\"693328e4-645e4ad\"",
+  "last_modified": "Fri, 05 Dec 2025 18:48:04 GMT",
+  "sha256": "0bb73d19271b554d35592dbc844d5d948f7af7eccafce0e81efeb0de49209cef"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2017_rst_v101_COG.tif": {
+  "size": 104834310,
+  "etag": "\"69332912-63fa506\"",
+  "last_modified": "Fri, 05 Dec 2025 18:48:50 GMT",
+  "sha256": "ec6c29275374558e482b54a74a21e5b26abc173001a470f3b4487feb156bab74"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2018_rst_v101_COG.tif": {
+  "size": 104650993,
+  "etag": "\"6933293e-63cd8f1\"",
+  "last_modified": "Fri, 05 Dec 2025 18:49:34 GMT",
+  "sha256": "29765413513d4b1c1742e02ce49f3da40508d9947a3afb2d91faa6f4e9c0677b"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2019_rst_v101_COG.tif": {
+  "size": 102635727,
+  "etag": "\"69332968-61e18cf\"",
+  "last_modified": "Fri, 05 Dec 2025 18:50:16 GMT",
+  "sha256": "031b9e24627713143ea64b7bd06a72f3315e61e5bc71e77dfad18a049cadab91"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2020_rst_v101_COG.tif": {
+  "size": 104376234,
+  "etag": "\"69332984-638a7aa\"",
+  "last_modified": "Fri, 05 Dec 2025 18:50:44 GMT",
+  "sha256": "524003c07bedd676b2d82531ea533d7f02f2d4ff42c2aa7ce101449a28f6c3f9"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2021_rst_v101_COG.tif": {
+  "size": 104475890,
+  "etag": "\"693329ac-63a2cf2\"",
+  "last_modified": "Fri, 05 Dec 2025 18:51:24 GMT",
+  "sha256": "c1e093f759ea962b9fef1d231072f36ce40c7d0e3e43471b459be455a4896fca"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2022_rst_v101_COG.tif": {
+  "size": 106010216,
+  "etag": "\"693329d0-6519668\"",
+  "last_modified": "Fri, 05 Dec 2025 18:52:00 GMT",
+  "sha256": "28e3029c655c7a832878bdd684250a86ac5f33f55bb57e472ec231552f287e9d"
+ },
+ "https://eodata.thuenen.de/cog/hist_crop_type_map/HCTM_GER_2023_rst_v101_COG.tif": {
+  "size": 105198343,
+  "etag": "\"69332a32-6453307\"",
+  "last_modified": "Fri, 05 Dec 2025 18:53:38 GMT",
+  "sha256": "b10255e093ab5cd0c06830a62d1fd911b9dfef547de04bfcdda7a05fb56733b4"
+ },
+ "https://eodata.thuenen.de/cog/soil_clay/clay.tif": {
+  "size": 1115316900,
+  "etag": "\"6ace1da2-427a62a4\"",
+  "last_modified": "Tue, 13 Oct 2026 12:01:38 GMT",
+  "sha256": "dffc0cd12157f70fefac9a2901d050a742fdd2b4af4167cf055da266d6ca6a6b"
+ },
+ "https://eodata.thuenen.de/cog/soil_clay/clay_uncertainty.tif": {
+  "size": 619052484,
+  "etag": "\"6ace1d5c-24e5fdc4\"",
+  "last_modified": "Tue, 13 Oct 2026 12:00:28 GMT",
+  "sha256": "6b76a0da01dac6843e637b2b7d1518e7f744bef23ffea68b7a40d3b5958c5300"
+ },
+ "https://eodata.thuenen.de/cog/soil_reflectance_composite/soil_reflectance_composite.tif": {
+  "size": 29689983286,
+  "etag": "\"6a7eba4e-6e9a93136\"",
+  "last_modified": "Fri, 14 Aug 2026 06:48:46 GMT",
+  "sha256": "01c9bb94cebd26aae61387e7d017e8078ecee9bddbe8ae831665e6b1f93acab9"
+ },
+ "https://eodata.thuenen.de/cog/soil_soc_content/soc_content.tif": {
+  "size": 973325486,
+  "etag": "\"6ace1c55-3a03c4ae\"",
+  "last_modified": "Tue, 13 Oct 2026 11:56:05 GMT",
+  "sha256": "640b168465ddb90caefe1244471a1a7f0544e445563439b9c926863336b7a2e6"
+ },
+ "https://eodata.thuenen.de/cog/soil_soc_content/soc_content_uncertainty.tif": {
+  "size": 558236703,
+  "etag": "\"6ace1ccc-2146041f\"",
+  "last_modified": "Tue, 13 Oct 2026 11:58:04 GMT",
+  "sha256": "edfff1c87ff2b9e249b91dd819be3254269673cb76c11e84754085ddc29d9f30"
+ },
+ "https://eodata.thuenen.de/cog/soil_soc_stock/soc_stock.tif": {
+  "size": 1371266525,
+  "etag": "\"6ace1cab-51bbdddd\"",
+  "last_modified": "Tue, 13 Oct 2026 11:57:31 GMT",
+  "sha256": "2a5150ef7fb5119b349a94c337016c4e6092f30db47caa126bc931e4a250ecc5"
+ },
+ "https://eodata.thuenen.de/cog/soil_soc_stock/soc_stock_uncertainty.tif": {
+  "size": 931715111,
+  "etag": "\"6ace1c24-3788d827\"",
+  "last_modified": "Tue, 13 Oct 2026 11:55:16 GMT",
+  "sha256": "7f2a43ca7dabd38be2a91d25d2727796c17fab805209543f7dd737b53f4d2b14"
+ },
+ "https://eodata.thuenen.de/cog/tree_species/dominant_tree_species_2017_2018.tif": {
+  "size": 387981814,
+  "etag": "\"6af46db3-172021f6\"",
+  "last_modified": "Wed, 11 Nov 2026 13:29:23 GMT",
+  "sha256": "5b9713c6f387b546868527bad6efd0aee35c77f89766b62c3d9ecb6e67523bdf"
+ },
+ "https://eodata.thuenen.de/cog/tree_species/dominant_tree_species_2022_2023.tif": {
+  "size": 410345908,
+  "etag": "\"6af46e04-187561b4\"",
+  "last_modified": "Wed, 11 Nov 2026 13:30:44 GMT",
+  "sha256": "349ff3cc81c6fb09aa8d43d9db690ad7b763b2fcae6695c57091c32a90c7fc61"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2017_winter_cover.tif": {
+  "size": 225060730,
+  "etag": "\"6ad6046f-d6a277a\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "b6f8d1338a181765aec6643b62fde4bd7c4a8a1abdea5b73e262e993d835842b"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2018_winter_cover.tif": {
+  "size": 238255281,
+  "etag": "\"6ad6046f-e337cb1\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "03246cb7ab2f2ff305392edd8b8642fd3b2b01a4cb07af9da4eb0c09de6cb6ff"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2019_winter_cover.tif": {
+  "size": 233949818,
+  "etag": "\"6ad6046e-df1ca7a\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:14 GMT",
+  "sha256": "2d4b93ad4d9550c86828c85fb7bce2d215fa8d0dcfdf1369b6b7fe35d420c26b"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2020_winter_cover.tif": {
+  "size": 220995067,
+  "etag": "\"6ad6046f-d2c1dfb\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "744ce89aef91df1f293bc676ef4d4b20cc5989b353729a23d578cab2658099bb"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2021_winter_cover.tif": {
+  "size": 243798972,
+  "etag": "\"6ad6046f-e8813bc\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "cc6a0c984762d381155ee307800729453ce96d5b6c645cfd35d2a44edcfaa0d8"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2022_winter_cover.tif": {
+  "size": 228660933,
+  "etag": "\"6ad6046f-da116c5\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "b5c713a729648e574c8a764bb4a5a0d6e9de645ca48209972e1e80d162b9d431"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2023_winter_cover.tif": {
+  "size": 237359786,
+  "etag": "\"6ad6046e-e25d2aa\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:14 GMT",
+  "sha256": "b85dfd1a1e62e42ed468f49f1b65c88560a1f395e29471e665256511ea4f387f"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2024_winter_cover.tif": {
+  "size": 233990468,
+  "etag": "\"6ad6046f-df26944\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "52414c723dfc07d875293b3c84d2029fb5da417e65a7e5d56135ad5ea8e54201"
+ },
+ "https://eodata.thuenen.de/cog/winter_cover/cc_metrics_2025_winter_cover.tif": {
+  "size": 236562884,
+  "etag": "\"6ad6046f-e19a9c4\"",
+  "last_modified": "Mon, 19 Oct 2026 11:52:15 GMT",
+  "sha256": "8a0dcc1f7e0c4f19b1c23fbc101f759f7fc3edbf9342fbfaeca478bbf0d93820"
+ }
+}
