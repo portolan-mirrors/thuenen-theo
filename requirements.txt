@@ -1,0 +1,12 @@
+# Build, sync and gate dependencies. GDAL's command-line tools (gdalwarp,
+# gdal_translate) come from the system: apt-get install gdal-bin.
+rasterio>=1.4,<2
+numpy>=2,<3
+pyarrow>=17
+stac-geoparquet>=0.9,<0.10
+duckdb>=1.1
+requests>=2.32
+boto3>=1.35
+pillow>=11
+shapely>=2
+rashid>=0.5.2,<0.6.0

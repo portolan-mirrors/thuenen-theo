@@ -36,3 +36,9 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+
+# This mirror: the generated catalog, grader reports, review state
+build/
+grades/
+.roborev/
+*.spool
