@@ -23,6 +23,6 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/thuenen-theo/crop-t
 ORDER BY id DESC LIMIT 1;
 ```
 
-It returns the newest year and whether its map is preliminary. At the
-2026-12-25 harvest that was `crop-type-map-latest-2026`, preliminary; a
-year that ThEO has finalized links the v302 file and gives `false`.
+It returns the newest year and whether its map is preliminary: `true`
+while ThEO links a file other than the finalized `..._v302_COG.tif`,
+`false` once it does.

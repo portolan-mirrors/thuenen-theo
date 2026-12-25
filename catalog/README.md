@@ -60,10 +60,10 @@ explains them.
 
 ## Before you use these maps
 
-- The newest year in `crop-type-map-latest` can be preliminary. At the
-  2026-12-25 harvest its 2026 item linked
-  `CTM_GER_2026_rst_v302_2026_09_COG.tif`, where every finalized year links
-  a `..._v302_COG.tif` file. Use `crop-type-map-v302` for finalized years.
+- The newest year in `crop-type-map-latest` can be preliminary: its file
+  name does not end in `_v302_COG.tif`, as every finalized year's does. The
+  collection guide has a query that says which. Use `crop-type-map-v302`
+  for finalized years.
 - The soil maps cover cropland only. ThEO: "Predictions are only available
   where bare-soil observations exist, i.e. on cropland." Each soil
   prediction comes with its 95 % prediction interval as an `uncertainty`

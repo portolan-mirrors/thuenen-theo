@@ -3,9 +3,19 @@
 The Fractional Cover Time Series: for every clear Landsat or Sentinel-2
 observation of German cropland since 2017, the shares of green vegetation
 (`pv`), crop residues (`npv`) and bare soil (`soil`). ThEO publishes it as
-single-date scenes on the 30 km FORCE grid: 394,271 scenes on 478 tiles at
-the 2026-12-25 harvest, a median of 841 per tile, from 2017-01-01 to
-2026-12-23. ThEO states 1.47 TB of scene files; the median scene is 2.7 MB.
+single-date scenes on the 30 km FORCE grid since 2017, a few megabytes each.
+The year index counts them, per year:
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+SELECT id, assets."index"."table:row_count" AS scenes, "thuenen:tiles" AS tiles,
+       "thuenen:last_observation" AS last_observation
+FROM read_parquet('https://data.source.coop/portolan-mirrors/thuenen-theo/cropland-cover/fractional-cover/items.parquet')
+ORDER BY id;
+```
+
+One row per year from `fractional-cover-2017`; the last row's
+`last_observation` is the newest scene the mirror holds.
 
 ## How this mirror indexes it
 
@@ -30,9 +40,9 @@ of `X0061_Y0044` on 2025-07-19). Each COG has internal overviews at 1/2,
 this mirror does not download the archive to hash it.
 
 The index is updated daily: the sync merges every item whose `updated`
-moved since the last run. At the harvest, the 363 items ThEO updated since
-2026-12-24 were all observed after 2026-11-01, so in practice this is
-new scenes. The overview is a fixed July to August 2025 mosaic, newest valid
+moved since the last run. In the first harvest (2026-12-25) every item ThEO
+had updated since 2026-12-24 was observed after 2026-11-01, so in practice
+the updates are new scenes. The overview is a fixed July to August 2025 mosaic, newest valid
 observation first, at 80 m; it is a picture, not data.
 
 ## Recipes
