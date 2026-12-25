@@ -46,7 +46,8 @@ RAMPS = {
     "viridis": ["440154", "482878", "3e4989", "31688e", "26828e", "1f9e89", "35b779", "6ece58", "b5de2b", "fde725"],
     "ylorbr": ["fff7bc", "fee391", "fec44f", "fe9929", "ec7014", "cc4c02", "993404", "662506"],
     "ylgnbu": ["edf8b1", "c7e9b4", "7fcdbb", "41b6c4", "1d91c0", "225ea8", "253494", "081d58"],
-    "brbg_soil": ["f6e8c3", "dfc27d", "bf812d", "8c510a", "543005", "3b2004", "241302", "120a01"],
+    "brbg_soil": ["f6e8c3", "e7d09a", "d4b06a", "bf812d", "a0632a", "7d4a1e", "5a3414", "3b2004"],
+    "plasma": ["0d0887", "5b02a3", "9a179b", "cb4678", "eb7852", "fbb32f", "f0f921"],
     "purples": ["cbc9e2", "9e9ac8", "807dba", "6a51a3", "54278f", "3f007d", "2d004b", "1a0030"],
     "mowing": ["c7e9b4", "7fcdbb", "41b6c4", "1d91c0", "225ea8", "253494", "081d58"],
     "greens": ["f7fcf5", "e5f5e0", "c7e9c0", "a1d99b", "74c476", "41ab5d", "238b45", "005a32"],
@@ -93,6 +94,19 @@ RENDER_SPECS: dict[str, list[dict]] = {
         "kind": "discrete", "band": 1,
         "entries": [(n, f"{n} event" + ("s" if n != 1 else ""), c)
                     for n, c in zip(range(0, 8), [[200, 200, 200]] + sample("mowing", 7))],
+    }, {
+        # Band 2 holds the day of year of the first mowing event, 0 where
+        # no event was detected (measured in 2025: dates from day 102, 5 %
+        # before day 128, median 182, 95 % before day 262). Breaks at month
+        # starts and mid-months, as days of a non-leap year. Mode
+        # resampling: an average of dates, or of a date and 0, is no date.
+        "name": "first-mowing", "title": "Date of the first mowing event", "asset": "data",
+        "kind": "intervals", "band": 2, "ramp": "plasma", "unit": "day of year", "resampling": "mode",
+        "breaks": [1, 121, 135, 152, 166, 182, 213, 244],
+        "labels": ["no mowing event (0)", "before 1 May (1 to 120)", "1 to 14 May (121 to 134)",
+                   "15 to 31 May (135 to 151)", "1 to 14 June (152 to 165)", "15 to 30 June (166 to 181)",
+                   "July (182 to 212)", "August (213 to 243)", "1 September or later (244 and above)"],
+        "first_color": [200, 200, 200],
     }],
     "soil-soc-stock": [
         {"name": "soc-stock", "title": "SOC stock, Mg/ha", "asset": "data", "kind": "intervals",
@@ -103,7 +117,7 @@ RENDER_SPECS: dict[str, list[dict]] = {
     ],
     "soil-soc-content": [
         {"name": "soc-content", "title": "SOC content, g/kg", "asset": "data", "kind": "intervals",
-         "band": 1, "ramp": "brbg_soil", "unit": "g/kg", "breaks": [8, 10, 12, 15, 20, 25, 35]},
+         "band": 1, "ramp": "ylgnbu", "unit": "g/kg", "breaks": [8, 10, 12, 15, 20, 25, 35]},
         {"name": "uncertainty", "title": "Uncertainty: 95 % prediction interval, g/kg",
          "asset": "uncertainty", "kind": "intervals", "band": 1, "ramp": "purples",
          "unit": "g/kg", "breaks": [2, 3, 4, 5, 6, 8, 10]},
@@ -150,10 +164,14 @@ def legend(spec: dict, asset: dict | None = None) -> list[dict]:
     if kind == "intervals":
         b = spec["breaks"]
         cols = sample(spec["ramp"], len(b) + 1)
+        if spec.get("first_color"):
+            cols = [spec["first_color"]] + sample(spec["ramp"], len(b))
         unit = spec["unit"]
         rows = [{"min": None, "max": b[0], "label": f"below {b[0]} {unit}"}]
         rows += [{"min": lo, "max": hi, "label": f"{lo} to {hi} {unit}"} for lo, hi in zip(b, b[1:])]
         rows += [{"min": b[-1], "max": None, "label": f"{b[-1]} {unit} and above"}]
+        for r, lab in zip(rows, spec.get("labels") or []):
+            r["label"] = lab
         for r, c in zip(rows, cols):
             r["color"] = "#%02X%02X%02X" % tuple(c)
         return rows

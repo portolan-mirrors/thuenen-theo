@@ -52,10 +52,14 @@ def warp(href: str, out: Path, band: int, resampling: str, nodata: float) -> Non
     tmp.replace(out)
 
 
-def source_identity(item: dict, href: str, checks: dict) -> dict:
-    """What a grid was warped from: item, href and the file's size and hash."""
+def source_identity(item: dict, href: str, checks: dict, resampling: str | None = None) -> dict:
+    """What a grid was warped from: item, href, the file's size and hash, and
+    the resampling (a changed method needs a new grid)."""
     meta = checks.get(href) or {}
-    return {"item": item["id"], "href": href, "size": meta.get("size"), "sha256": meta.get("sha256")}
+    out = {"item": item["id"], "href": href, "size": meta.get("size"), "sha256": meta.get("sha256")}
+    if resampling:
+        out["resampling"] = resampling
+    return out
 
 
 def is_current(out: Path, ident: dict) -> bool:
@@ -73,11 +77,12 @@ def main() -> int:
             bands = spec.get("bidx") or [spec.get("band", 1)]
             for b in bands:
                 out = DERIVED / cid / f"values-{spec['asset']}-b{b}.tif"
-                ident = source_identity(item, asset["href"], checks)
+                ident = source_identity(item, asset["href"], checks, spec.get("resampling"))
                 if is_current(out, ident):
                     continue
                 nodata = asset["bands"][b - 1]["nodata"]
-                resampling = "mode" if spec["kind"] in ("classes", "discrete") else "average"
+                resampling = spec.get("resampling") or (
+                    "mode" if spec["kind"] in ("classes", "discrete") else "average")
                 print(f"{cid}: {spec['asset']} band {b} ({resampling})", file=sys.stderr)
                 warp(asset["href"], out, b, resampling, nodata)
                 out.with_suffix(".source.json").write_text(json.dumps(ident, sort_keys=True) + "\n")

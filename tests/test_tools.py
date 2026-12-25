@@ -35,6 +35,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import numpy as np  # noqa: E402
 
 import check_ahead  # noqa: E402
+import docs  # noqa: E402
+import warp_values  # noqa: E402
 import checksums  # noqa: E402
 import fetch_upstream  # noqa: E402
 import publish  # noqa: E402
@@ -90,7 +92,7 @@ def test_render_agreement() -> None:
         for spec in specs:
             if spec["kind"] != "intervals":
                 continue
-            asset = {"bands": [{"nodata": -32768}]}
+            asset = {"bands": [{"nodata": -32768}] * 7}
             cmap = renders.stac_render(spec, asset)["colormap"]
             probes = sorted({v for b in spec["breaks"] for v in (b - 1, b, b + 1)})
             values = np.array([probes + [-32768]], dtype=np.int16)
@@ -153,8 +155,38 @@ def test_check_ahead() -> None:
         check_ahead.urllib.request.urlopen = real
 
 
+def test_grid_reuse() -> None:
+    item = {"id": "x-2025"}
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "values-data-b1.tif"
+        ident = warp_values.source_identity(item, "h", {"h": {"size": 1, "sha256": "aa"}})
+        check(not warp_values.is_current(out, ident), "a missing grid counted as current")
+        out.write_bytes(b"x")
+        out.with_suffix(".source.json").write_text(json.dumps(ident, sort_keys=True))
+        check(warp_values.is_current(out, ident), "a grid with a matching sidecar was not reused")
+        moved = warp_values.source_identity(item, "h", {"h": {"size": 1, "sha256": "bb"}})
+        check(not warp_values.is_current(out, moved), "a grid was reused after its COG changed")
+        newer = warp_values.source_identity({"id": "x-2026"}, "h", {"h": {"size": 1, "sha256": "aa"}})
+        check(not warp_values.is_current(out, newer), "a grid was reused for a newer item")
+
+
+def test_thumb_period() -> None:
+    def it(iid, href="a_v302_COG.tif"):
+        return {"id": iid, "assets": {"data": {"href": href}}}
+    cases = [("winter-cover", it("winter-cover-2025"), "2025/26"),
+             ("winter-cover", it("winter-cover-2099"), "2099/00"),
+             ("tree-species", it("tree-species-2022-2023"), "2022/2023"),
+             ("crop-type-map-latest", it("crop-type-map-latest-2026", "CTM_2026_v302_2026_09_COG.tif"),
+              "2026 (preliminary)"),
+             ("crop-type-map-latest", it("crop-type-map-latest-2026"), "2026"),
+             ("grassland-use", it("grassland-use-2025"), "2025")]
+    for cid, item, want in cases:
+        got = docs.thumb_period(cid, item)
+        check(got == want, f"thumb_period({cid}, {item['id']}) = {got!r}, expected {want!r}")
+
+
 def main() -> int:
-    for t in (test_sha256_of, test_merge, test_render_agreement, test_stages, test_overview_source,
+    for t in (test_grid_reuse, test_thumb_period, test_sha256_of, test_merge, test_render_agreement, test_stages, test_overview_source,
               test_check_ahead):
         t()
     for e in errors:

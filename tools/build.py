@@ -558,6 +558,11 @@ def build_root(colls: dict[str, dict], dates: Dates) -> None:
         docs.write_group_docs(g, cat, [colls[c] for c in spec["collections"]], gdir)
         root["links"].append(link("child", f"./{g}/catalog.json", title=spec["title"]))
     root["updated"] = max(c["updated"] for c in colls.values())
+    # catalog/icon.png: a 30 km crop of the v302 2025 overview near
+    # Magdeburg, in ThEO's crop class colours, cut once and committed.
+    shutil.copy2(DOCS / "icon.png", BUILD / "icon.png")
+    root["links"] = [l for l in root["links"] if l["rel"] != "icon"] + [
+        link("icon", "./icon.png", "image/png", "Catalog icon: crop types near Magdeburg, 2025 (ThEO colours)")]
     write_json(BUILD / "catalog.json", root)
     docs.write_root_docs(root, colls, BUILD)
 

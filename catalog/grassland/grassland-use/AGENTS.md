@@ -15,8 +15,12 @@ a 10 m int16 COG with seven bands, nodata -9999 on every band.
   or fallow land in any year 2017 to 2023 of the crop type maps. That
   overstates any one year's grassland; mask with that year's
   `crop-type-map-v302` item first (ThEO's description).
-- The default style colours `mowing_count`; the overview is drawn by mode
-  resampling.
+- The default style colours `mowing_count`; a second style,
+  `first-mowing`, colours `mowing_doy_1`, with 0 as "no mowing event". Both
+  overviews are drawn by mode resampling. In the 2025 map at 10 m, 0 in
+  `mowing_doy_1` occurs exactly where `mowing_count` is 0, and the first
+  dates start at day 102 (measured on a 10 km window near (4505000,
+  3105000)).
 
 Mowing count and first-cut date at one point, by range read:
 

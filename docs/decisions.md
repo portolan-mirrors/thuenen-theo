@@ -99,6 +99,15 @@ overview grids (average-resampled, so extremes are damped), 2026-12-25:
 | SOC content, g/kg | 11 | 15 | 19 | 43 | 1 | 116 | 8, 10, 12, 15, 20, 25, 35 |
 | Clay, mass % | 7 | 15 | 23 | 51 | -13 | 68 | 5, 10, 15, 20, 25, 30, 40 |
 
+SOC stock uses a light-to-dark brown ramp and SOC content a yellow-green-blue
+ramp, so the two related maps do not look alike side by side.
+
+The first-mowing style (grassland-use band 2) uses month and mid-month
+breaks, days 121, 135, 152, 166, 182, 213 and 244, over the 2025
+distribution measured on the mode-resampled z10 grid: p5 128, p25 138,
+median 164, p75 182, p95 263, with 21 % of grassland cells at 0 (no event).
+It is mode-resampled because an average of dates is not a date.
+
 Uncertainty values are mostly 1 to 6 in all three, so their breaks start
 at 2. The render extension needs `colormap` as an object, so each soil
 render is a value table over 1,024 integers (0 to 1,023; clay -200 to

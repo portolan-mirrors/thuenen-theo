@@ -70,7 +70,7 @@ FTW_NOTE = (
 MODEL = {
     "crop-type-map-v302": "v302 (Pham et al., 2024), finalized years since 2017",
     "crop-type-map-latest": "v302 (Pham et al., 2024), 2017 to the preliminary current season",
-    "hist-crop-type-map": "the historical 1D-CNN maps v101 (Tetteh et al., 2026), 1990 to 2023, in 14 classes",
+    "hist-crop-type-map": "the historical 1D-CNN maps v101 (Tetteh et al., 2026), annual since 1990, in 14 classes",
 }
 
 
@@ -88,15 +88,11 @@ def _items_sentence(cid: str, items: list) -> str:
     return f"{len(items)} items, as in ThEO's STAC, each linking its COG in place."
 
 
-PROVENANCE_MAPS = (
-    "The item metadata is ThEO's, with three changes: `proj:epsg` becomes `proj:code` (projection v2.0.0), "
-    "each asset gets an SHA-256 `file:checksum` this mirror computed by reading the file, and ThEO's PNG "
-    "thumbnails are dropped because Thünen's server sends them without a CORS header. ")
+PROVENANCE_MAPS = "Each data file carries an SHA-256 `file:checksum` this mirror computed by reading it. "
 PROVENANCE_SCENES = (
-    "Each scene row is ThEO's item with three changes: `proj:epsg` becomes `proj:code` (projection v2.0.0), "
-    "the band `raster:scale` (0.01) is copied in from ThEO's collection `item_assets`, and ThEO's PNG "
-    "thumbnail is dropped because Thünen's server sends it without a CORS header. The scene COGs carry "
-    "ThEO's `file:size` and no checksum: this mirror does not read 1.47 TB to hash them. ")
+    "Each scene row is ThEO's item, with the band `raster:scale` (0.01) copied in from ThEO's collection "
+    "`item_assets`. The scene COGs carry ThEO's `file:size` and no checksum: this mirror does not read "
+    "{tb:.2f} TB to hash them. ")
 
 
 def collection_description(cid: str, up: dict, items: list) -> str:
@@ -143,6 +139,34 @@ def _legend_md(cid: str, coll: dict) -> list[str]:
     return out
 
 
+def _glance_md(cid: str, coll: dict, items: list) -> list[str]:
+    """At-a-glance facts, every one read from the built collection JSON."""
+    t0, t1 = coll["extent"]["temporal"]["interval"][0]
+    summ = coll.get("summaries", {})
+    rows = [("Period", f"{t0[:10]} to {t1[:10]}")]
+    if cid in SINGLE_FILE:
+        rows.append(("Items", "none: one file, a collection-level asset"))
+    else:
+        rows.append(("Items", f"{len(items):,}" + (" year items over the scene index" if cid == SCENE_COLLECTION else "")))
+    if summ.get("gsd"):
+        rows.append(("Resolution", " or ".join(f"{g:g} m" for g in summ["gsd"])))
+    if summ.get("proj:code"):
+        rows.append(("CRS", ", ".join(summ["proj:code"])))
+    if summ.get("platform"):
+        rows.append(("Platforms", ", ".join(summ["platform"])))
+    lines = ["## At a glance", "", "| | |", "|---|---|"] + [f"| {k} | {v} |" for k, v in rows]
+    groups = coll.get("item_assets") or {k: a for k, a in coll["assets"].items() if "data" in a.get("roles", [])}
+    bands = [(k, b) for k, a in groups.items() for b in a.get("bands", [])]
+    if bands:
+        lines += ["", "| Asset | Band | Meaning | Type | Unit | Nodata |", "|---|---|---|---|---|---|"]
+        for k, b in bands:
+            lines.append(f"| `{k}` | `{b.get('name', '')}` | {b.get('description', '')} | {b.get('data_type', '')} "
+                         f"| {b.get('unit', '')} | {b.get('nodata', '')} |")
+    lines += ["", "Queries and a range read that opens one map from this collection are in the "
+              "[agent guide](AGENTS.md)."]
+    return lines
+
+
 def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Path) -> None:
     src = DOCS / GROUP_OF[cid] / cid / "AGENTS.md"
     if not src.exists():
@@ -160,6 +184,8 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
         "## Description (from ThEO)",
         "",
         up["description"].rstrip(),
+        "",
+        *_glance_md(cid, coll, items),
         "",
         "## What this mirror holds",
         "",
@@ -180,9 +206,7 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
         for key, a in coll["item_assets"].items():
             lines.append(f"| `{key}` | {', '.join(a.get('roles', []))} | {a.get('title', a.get('description', ''))} |")
     lines += ["", "## Styles and legends", "",
-              "The colours are ThEO's own `color_hint` values for classified maps. For continuous maps the "
-              "breaks were placed on the value distribution measured over the zoom-10 overview grid "
-              "(tools/renders.py)."] + _legend_md(cid, coll)
+              "How the colours and breaks were chosen: [catalog README](../../README.md)."] + _legend_md(cid, coll)
     lines += [
         "", "## License and citation", "",
         "ThEO's STAC gives `license: CC-BY-4.0` for this collection "
@@ -198,12 +222,10 @@ def write_collection_docs(cid: str, up: dict, coll: dict, items: list, cdir: Pat
             lines.append(f"- {p['citation']}" + (f" [doi:{p['doi']}](https://doi.org/{p['doi']})" if p.get("doi") else ""))
     lines += [
         "", "## Provenance", "",
-        f"Harvested from ThEO's STAC API ([collection JSON]({API}/collections/{cid})) by "
-        "[tools/fetch_upstream.py](https://github.com/portolan-mirrors/thuenen-theo/blob/main/tools/fetch_upstream.py). "
-        + (PROVENANCE_SCENES if cid == SCENE_COLLECTION else PROVENANCE_MAPS) +
-        "The collection's `updated` is the time this mirror last saw its upstream content change; "
-        "`thuenen:source_updated` is the newest `updated` among ThEO's items. Source repository: "
-        "[portolan-mirrors/thuenen-theo](https://github.com/portolan-mirrors/thuenen-theo).",
+        f"Harvested from ThEO's [collection JSON]({API}/collections/{cid}). "
+        + (PROVENANCE_SCENES.format(tb=sum(y["bytes"] for y in items) / 1e12)
+           if cid == SCENE_COLLECTION else PROVENANCE_MAPS) +
+        "What the mirror changes, and what `updated` means: [catalog README](../../README.md).",
         "",
     ]
     (cdir / "README.md").write_text("\n".join(lines))
@@ -219,7 +241,7 @@ GROUP_GUIDES = {
     "crop-types": [
         "- `crop-type-map-v302`: finalized annual maps from 2017, 25 classes. Use it for anything you will cite or compare across years; ThEO does not change a finalized year.",
         "- `crop-type-map-latest`: the same finalized years plus a preliminary map of the current season, which ThEO revises in place. Its finalized years link the very same files as v302 (same href and checksum).",
-        "- `hist-crop-type-map`: 1990 to 2023 at 30 m in 14 broader classes, with a monthly clear-sky observation count (`cso`) per year as a quality layer.",
+        "- `hist-crop-type-map`: annual maps since 1990 at 30 m in 14 broader classes, with a monthly clear-sky observation count (`cso`) per year as a quality layer.",
         "- Class codes differ: v302 splits cereals (1101 winter wheat, 1102 winter barley, ...), the historical maps lump them (110 winter cereals, 120 summer cereals). Map one onto the other with the `classification:classes` tables, not by code.",
     ],
     "grassland": [
