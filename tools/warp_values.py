@@ -69,6 +69,8 @@ def is_current(out: Path, ident: dict) -> bool:
 
 def main() -> int:
     targets = sys.argv[1:] or [c for c in COLLECTIONS if c != SCENE_COLLECTION]
+    if SCENE_COLLECTION in targets:
+        raise SystemExit(f"{SCENE_COLLECTION}: its grids are a mosaic; run tools/fc_mosaic.py")
     checks = json.loads(CHECKSUMS.read_text()) if CHECKSUMS.exists() else {}
     for cid in targets:
         item = source_item(cid)

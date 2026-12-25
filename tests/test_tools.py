@@ -178,6 +178,64 @@ def test_spec_digest() -> None:
         check(renders.spec_digest({**spec, **change}) != d, f"the render digest ignores {list(change)}")
 
 
+def test_pull_redraw() -> None:
+    """pull() redraws an overview whose render digest is stale or missing:
+    the mosaic tool for Fractional Cover, warp_values.py for a national map;
+    a matching digest downloads, and nothing is redrawn."""
+    import gzip
+
+    def published(cid: str, stale: bool) -> dict:
+        assets = {}
+        for spec in renders.RENDER_SPECS[cid]:
+            assets[f"overview-{spec['name']}"] = {
+                "file:checksum": "1220" + "0" * 64,
+                "thuenen:render_digest": "old" if stale else renders.spec_digest(spec)}
+        return {"assets": assets}
+
+    stale = {"fractional-cover", "soil-soc-stock"}
+
+    class Resp:
+        def __init__(self, body):
+            self.body = body
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.body
+
+    class Session:
+        def get(self, url, timeout=None):
+            cid = url.rstrip("/").split("/")[-2]
+            return Resp(published(cid, cid in stale))
+
+    def fake_download(_s, url, dst):
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if url.endswith(".jsonl.gz"):
+            with gzip.open(dst, "wb") as fh:
+                fh.write(b"")
+        else:
+            dst.write_bytes(b"x")
+        downloaded.append(url)
+        return True
+
+    calls, downloaded = [], []
+    saved = (sync.download, sync.run, sync.DERIVED, sync.UPSTREAM)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            sync.download, sync.run = fake_download, lambda *a: calls.append(a)
+            sync.DERIVED, sync.UPSTREAM = Path(tmp) / "derived", Path(tmp) / "upstream"
+            sync.pull(Session())
+        finally:
+            sync.download, sync.run, sync.DERIVED, sync.UPSTREAM = saved
+    check(("tools/fc_mosaic.py",) in calls, f"a stale Fractional Cover overview did not rebuild the mosaic: {calls}")
+    check(("tools/warp_values.py", "fractional-cover") not in calls, "warp_values.py was run on the scene collection")
+    check(("tools/warp_values.py", "soil-soc-stock") in calls, f"a stale national overview was not re-warped: {calls}")
+    check(("tools/overviews.py", "grassland-use") not in calls, "an overview with a current digest was redrawn")
+    check(not any("soil-soc-stock/overview-" in u for u in downloaded), "a stale overview was downloaded")
+    check(any("grassland-use/overview-" in u for u in downloaded), "a current overview was not downloaded")
+
+
 def test_thumb_period() -> None:
     def it(iid, href="a_v302_COG.tif"):
         return {"id": iid, "assets": {"data": {"href": href}}}
@@ -194,7 +252,7 @@ def test_thumb_period() -> None:
 
 
 def main() -> int:
-    for t in (test_spec_digest, test_grid_reuse, test_thumb_period, test_sha256_of, test_merge, test_render_agreement, test_stages, test_overview_source,
+    for t in (test_pull_redraw, test_spec_digest, test_grid_reuse, test_thumb_period, test_sha256_of, test_merge, test_render_agreement, test_stages, test_overview_source,
               test_check_ahead):
         t()
     for e in errors:

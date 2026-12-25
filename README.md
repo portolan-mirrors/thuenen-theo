@@ -138,7 +138,8 @@ runs daily at 21:17 UTC, with no person or agent in the loop:
    an overview whose spec in `tools/renders.py` has changed, or that the
    bucket lacks, is redrawn from ThEO's COGs instead of downloaded. The
    same pull runs in `ci.yml` and `publish.yml`, so a style change reaches
-   the bucket on merge. Thumbnails are committed: redraw and commit them
+   the bucket on merge; the Fractional Cover overview is rebuilt as its summer
+   2025 mosaic by `tools/fc_mosaic.py`. Thumbnails are committed: redraw and commit them
    with `tools/thumbnails.py` in the same pull request.
 2. **Probe.** One request lists ThEO's collections; one search per
    collection (`sortby=-properties.updated&limit=1`) returns its most
@@ -156,7 +157,8 @@ runs daily at 21:17 UTC, with no person or agent in the loop:
 4. **Redraw.** A national collection whose overview source changed (a new
    year, a renamed or re-uploaded COG, new class colours) gets a new
    overview and thumbnail; the thumbnail title names the new period. The
-   Fractional Cover overview is a fixed 2025 mosaic and is not redrawn.
+   Fractional Cover overview is a fixed 2025 mosaic: new scenes do not
+   redraw it, only a change to its render spec (step 1).
 5. **Build and gate.** `tools/build.py`, then `tests/run_all.py`. A
    collection's `updated` moves only when its content digest does.
 6. **Publish.** The job assumes

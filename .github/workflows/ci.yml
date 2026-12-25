@@ -1,8 +1,15 @@
 name: CI
 
+# On main, publish.yml already builds and gates every change to the paths
+# below, and its pull may redraw overviews from ThEO's COGs. Skip them here
+# so a merge has one job reading eodata.thuenen.de, not two (AGENTS.md).
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "catalog/**"
+      - "tools/**"
+      - "catalog.publish.yaml"
   pull_request:
 
 permissions:

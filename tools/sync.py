@@ -120,7 +120,10 @@ def pull(s: requests.Session) -> None:
             dst.with_suffix(".spec").write_text(digest + "\n")
     for cid in sorted(redraw):
         print(f"{cid}: a render spec changed since the last publish; redrawing its overviews", file=sys.stderr)
-        run("tools/warp_values.py", cid)
+        if cid == SCENE_COLLECTION:
+            run("tools/fc_mosaic.py")
+        else:
+            run("tools/warp_values.py", cid)
         run("tools/overviews.py", cid)
     print("pulled the published state", file=sys.stderr)
 
